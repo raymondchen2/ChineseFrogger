@@ -46,7 +46,7 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 .seg button{height:44px;border-radius:18px;background:none}.seg button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
 .note{background:#ffe371;border-radius:16px;padding:10px 14px;font-size:15px}
 #goMic{position:sticky;bottom:14px;z-index:2}
-#reset{align-self:center;background:none;color:#fff;min-height:44px;padding:0 12px;font-size:14px;text-decoration:underline}
+#home .link{align-self:center;background:none;color:#fff;min-height:44px;padding:0 12px;font-size:14px;text-decoration:underline}
 /* play */
 #play{position:fixed;inset:0;background:var(--pond);color:#fff}
 canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -71,6 +71,10 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 .sheet .dots{gap:8px;margin:0}.sheet .dots i{width:20px;height:20px;border-radius:10px;border-width:3px}
 #award{background:var(--blue)}#award>div{background:none;color:#fff}#award .pic{height:min(300px,42vh);animation:pop .7s cubic-bezier(.2,1.7,.4,1) both}#award .say{color:#ffe371}
 @keyframes pop{from{transform:scale(.2) rotate(-40deg)}}
+#mcSteps{display:grid;gap:8px;text-align:left}#mcSteps li{display:flex;align-items:center;gap:12px;font-size:18px}
+#mcSteps li::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:3px solid #7383a8}
+#mcSteps li.ok::before{background:#237530;border-color:#237530}#mcSteps li.bad::before{background:#c4145c;border-color:#c4145c}
+#mcHeard{min-height:24px;font-size:20px;font-weight:900}#mcHelp{text-align:left;font-weight:700}#mcGo:disabled{background:#d5dae4;color:#596a8f;box-shadow:none;cursor:default}
 #gains{display:grid;gap:6px}#gains li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}#gains img{width:44px;height:44px}#gains .dots i{width:13px;height:13px}
 </style></head><body>
 <main id="home"><div>
@@ -83,7 +87,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <p class="note" id="voiceNote" hidden></p><p class="note" id="micNote" role="alert" hidden></p>
 <button class="big" id="goMic">Play with my voice</button>
 <button class="soft" id="goTap" style="margin-top:8px">Play without the mic</button>
-<button id="reset">Empty this sticker book</button>
+<button id="micTest" class="link">Check my mic</button>
+<button id="reset" class="link">Empty this sticker book</button>
 </div></main>
 
 <main id="play" hidden><canvas id="c" aria-hidden="true"></canvas>
@@ -95,6 +100,10 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button id="override" hidden>I said it right</button></div></main>
 
 <section class="sheet" id="detail" hidden><div><img class="pic" alt=""><h2></h2><p class="say"></p><div class="dots"></div><p class="msg"></p><button class="big" id="dHear">Hear it</button><button class="soft" data-close>Back to the book</button></div></section>
+<section class="sheet" id="miccheck" hidden><div><h2>Mic check</h2><p id="mcSay"></p>
+<ul id="mcSteps"><li data-s="open">The browser can use the mic</li><li data-s="sound">It hears a sound</li><li data-s="words">It understands words</li></ul>
+<p id="mcHeard" role="status"></p><p class="note" id="mcHelp" hidden></p>
+<button class="big" id="mcGo">Start climbing</button><button class="soft" id="mcRetry">Try again</button><button class="soft" id="mcBack">Back</button></div></section>
 <section class="sheet" id="award" hidden><div><p style="font-size:26px;font-weight:900">New sticker!</p><img class="pic" alt=""><h2></h2><p class="say"></p><button class="big" id="aNext">Stick it in my book</button></div></section>
 <section class="sheet" id="paused" hidden><div><h2>Paused</h2><p>Your stickers and dots are saved.</p><button class="big" id="resume">Keep hopping</button><button class="soft" id="quit">Back to my stickers</button></div></section>
 <section class="sheet" id="done" hidden><div><h2>You reached the top!</h2><p id="sum"></p><ul id="gains"></ul><button class="big" id="again">Climb again</button><button class="soft" id="toBook">See my stickers</button></div></section>
@@ -207,30 +216,23 @@ const hush=()=>{talk++;synth?.cancel()};
 
 /* ---------- Voice in. Closed while the game speaks, so it never hears itself ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const mic={rec:null,want:false,live:false,worked:false,swaps:0,net:0,
+const mic={rec:null,want:false,live:false,worked:false,swaps:0,net:0,busy:0,
  open(){this.want=true;if(!this.rec)this.make()},
  close(){this.want=this.live=false;try{this.rec?.abort()}catch{}},
  make(){
   const r=this.rec=new SR(),born=run.item;r.lang=lang().codes[0];r.continuous=r.interimResults=true;r.maxAlternatives=8;
   r.onstart=()=>{if(this.want){this.live=this.worked=true;turn()}};
-  r.onresult=e=>{if(!this.want||run.item!==born)return;this.net=0;const a=[];let fin=false;
+  r.onresult=e=>{if(!this.want||run.item!==born)return;this.net=this.busy=0;const a=[];let fin=false;
    for(let i=0;i<e.results.length;i++){for(const x of e.results[i])a.push(x.transcript);if(i>=e.resultIndex&&e.results[i].isFinal)fin=true}heard(a,fin)};
   r.onerror=e=>{const c=e.error;
    if(c==='not-allowed'||c==='service-not-allowed'){if(this.worked&&run.on){this.want=false;needTap()}else micGone(c)}
-   else if(c==='audio-capture')micGone(c);
+   else if(c==='audio-capture'&&++this.busy>3)micGone(c);
    else if(c==='language-not-supported'){lang().codes.reverse();if(++this.swaps>1)micGone(c)}
    else if(c==='network'&&++this.net>2)micGone(c)};
   r.onend=()=>{if(this.rec===r)this.rec=null;this.live=false;if(this.want)setTimeout(()=>{if(this.want&&!this.rec)this.make()},120)};
   try{r.start()}catch{this.rec=null;this.want=false;needTap()}
  }};
-function micGone(why){
- leave();const n=$('micNote');n.hidden=false;
- n.textContent=why==='audio-capture'?'No microphone was found. You can still play without the mic.':
-  why==='network'?'This browser couldn’t reach its speech service. Try Chrome or Safari, or play without the mic.':
-  why==='language-not-supported'?`This browser can’t recognise ${lang().name}. Try Chrome or Safari, or play without the mic.`:
-  'The microphone isn’t available. Allow it for this site in your browser settings. If you opened this link inside another app, such as a chat app, open it in Safari or Chrome instead.';
- n.scrollIntoView({block:'nearest'});
-}
+function micGone(why){leave();micSheet(why)}
 // Some phones only open the mic from a tap.
 function needTap(){if(!run.item)return;run.item.phase='tap';status('Tap the mic, then say it')}
 
@@ -271,7 +273,10 @@ function hear(){
  it.e.wasRecall||=it.e.recall;it.e.helped=true;it.e.recall=false;it.phase='listen';mic.close();status('Listen');
  speak(it.e.w,()=>{if(run.item===it&&run.on)ready()});
 }
-function ready(){const it=run.item;if(run.mode==='mic'){mic.open();setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live&&!mic.rec)needTap()},1500)}else turn()}
+function ready(){const it=run.item;if(run.mode!=='mic')return turn();
+ // a short pause lets phones switch from the speaker back to the mic
+ setTimeout(()=>{if(run.item!==it||!run.on||it.phase!=='listen')return;mic.open();
+  setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live){mic.close();needTap()}},2500)},180)}
 function turn(){
  const it=run.item;if(!it||!/listen|tap/.test(it.phase))return;it.phase='turn';
  status(it.miss?'Say it again':run.mode==='mic'?(it.e.recall?'From memory, say it!':'Your turn, say it!'):(it.e.recall?'Say it from memory, then tap':'Say it, then tap'));
@@ -464,13 +469,55 @@ let armed=false;const disarm=()=>{armed=false;$('reset').textContent='Empty this
 $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again to erase your ${lang().name} ${cat().name.toLowerCase()} stickers`;setTimeout(disarm,4000);return}for(const w of deck)delete book[set.lang][w.en];save('frog-book',book);disarm();drawBook()};
 
 /* ---------- Controls ---------- */
-$('goMic').onclick=()=>{ // ask for the mic inside the tap, then climb
- synth?.cancel();$('micNote').hidden=true;if(synth&&voice){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)} // unlocks sound on phones
- const r=new SR();let ok=false;r.lang=lang().codes[0];
- r.onstart=()=>{ok=mic.worked=true;r.abort()};r.onerror=e=>{if(!ok&&e.error!=='aborted')micGone(e.error)};r.onend=()=>{if(ok&&!run.on)begin('mic')};
- try{r.start()}catch{micGone('not-allowed')}};
+// Mic check: three steps, so when something fails we can say which one and how to fix it.
+const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(navigator.userAgent),iPhone=/iPhone|iPad|CriOS|FxiOS/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),mac=!iPhone&&/Mac/.test(navigator.userAgent);
+const appName=safari?'Safari':/Edg/.test(navigator.userAgent)?'Edge':'Chrome';
+const HELP={
+ 'not-allowed':()=>iPhone?`Mic access is blocked. In your device’s Settings, find ${appName} and allow Microphone and Speech Recognition, then reload this page. If you opened the link inside another app, open it in Safari.`:`Mic access is blocked for this site. ${safari?'In the menu bar choose Safari, Settings for this website, and set Microphone to Allow.':'Click the icon to the left of the web address and set Microphone to Allow.'}${mac?` Also check System Settings, Privacy & Security, Microphone, and turn on ${appName}.`:''} Then reload this page.`,
+ 'service-not-allowed':()=>safari||iPhone?`Speech recognition is off on this device. Turn on Siri or Dictation in ${iPhone?'Settings':'System Settings'}, then reload this page.`:'Speech recognition is blocked in this browser. Try Chrome or Safari outside of a private window.',
+ 'audio-capture':()=>`${appName} can’t get sound from a microphone. Close other apps or tabs that are using it, check that one is connected and chosen as the input${mac?', and check System Settings, Privacy & Security, Microphone':''}.`,
+ 'network':()=>'The mic works, but the browser can’t reach its speech service. Check the internet connection and turn off any VPN or ad blocker. Some browsers, such as Brave, don’t include this service.',
+ 'language-not-supported':()=>`This browser can’t recognise ${lang().name}. Try ${safari?'Chrome':'Safari'}.`,
+ 'silent':()=>`The mic is open but no sound is coming in. Check which microphone is chosen as the input${mac?' in System Settings, Sound':''}, and that it isn’t muted.`,
+ 'nowords':()=>`It hears you, but no words are coming back.${safari||iPhone?' Check that Siri or Dictation is turned on.':' Check the internet connection, and turn off any VPN or ad blocker.'} Speak a little louder and try again.`,
+ 'noanswer':()=>`The browser never opened the mic. Look for a permission question near the top of the screen.${safari||iPhone?' If there is none, turn on Siri or Dictation in Settings.':''} Then try again.`};
+const step=(k,c)=>{document.querySelector(`#mcSteps [data-s=${k}]`).className=c};
+const test={r:null,t:[],stop(){this.t.forEach(clearTimeout);this.t=[];const r=this.r;this.r=null;if(r)try{r.abort()}catch{}}};
+function micHelp(code){
+ const at={silent:'sound',nowords:'words',network:'words','language-not-supported':'words'}[code]||'open';step(at,'bad');
+ $('mcHeard').textContent='';$('mcHelp').hidden=false;$('mcHelp').textContent=(HELP[code]||(()=>'The mic stopped unexpectedly. Try again.'))()+` (${code})`;$('mcRetry').hidden=false;
+}
+function micSheet(code){
+ test.stop();for(const k of['open','sound','words'])step(k,'');$('miccheck').hidden=false;$('mcHelp').hidden=true;$('mcHeard').textContent='';$('mcGo').disabled=true;$('mcRetry').hidden=true;
+ $('mcSay').textContent=set.lang==='yue'?'Say hello: “nei hou”':'Say hello: “nǐ hǎo”';
+ if(code)return micHelp(code);
+ const r=test.r=new SR(),mine=()=>test.r===r,later=(f,ms)=>test.t.push(setTimeout(()=>mine()&&f(),ms));let opened=false,sound=false,words=false,failed=false;
+ const fail=c=>{if(failed||words)return;failed=true;test.stop();micHelp(c)};
+ const heardSound=()=>{if(!mine()||sound)return;sound=true;step('open','ok');step('sound','ok');later(()=>fail('nowords'),9000)};
+ const ready=()=>{if(!mine()||opened)return;opened=true;step('open','ok');$('mcHeard').textContent='Listening…';later(()=>{if(!sound)fail('silent')},9000)};
+ r.lang=lang().codes[0];r.continuous=r.interimResults=true;
+ r.onaudiostart=ready;r.onsoundstart=r.onspeechstart=heardSound;
+ r.onresult=e=>{if(!mine())return;ready();heardSound();const t=e.results[e.results.length-1][0].transcript.trim();if(!t)return;words=true;step('words','ok');$('mcHeard').textContent=`It works! I heard “${sounds(t)||t}”`;$('mcGo').disabled=false;mic.worked=true};
+ r.onerror=e=>{if(!mine()||e.error==='aborted')return;if(e.error==='language-not-supported'&&mic.swaps++<1){lang().codes.reverse();return micSheet()}fail(e.error==='no-speech'?(sound?'nowords':'silent'):e.error)};
+ r.onend=()=>{if(!mine()||failed)return;if(words)test.r=null;else fail(sound?'nowords':opened?'silent':'noanswer')};
+ later(()=>{if(!opened)fail('noanswer')},12000);
+ try{r.start()}catch{fail('not-allowed')}
+}
+function closeCheck(){test.stop();$('miccheck').hidden=true}
+// Leave the old session time to close before the climb opens its own.
+function climb(){closeCheck();save('frog-mic',{ok:true});if(synth&&voice){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}setTimeout(()=>begin('mic'),350)}
+$('mcGo').onclick=climb;$('mcRetry').onclick=$('micTest').onclick=()=>micSheet();$('mcBack').onclick=closeCheck;
+$('goMic').onclick=()=>{
+ synth?.cancel();$('micNote').hidden=true;if(!load('frog-mic',{ok:false}).ok)return micSheet();
+ // Checked before on this device: just make sure the mic really opens, then go.
+ test.stop();const r=test.r=new SR(),mine=()=>test.r===r;r.lang=lang().codes[0];let done=false;
+ const go=()=>{if(done||!mine())return;done=true;mic.worked=true;climb()},bad=c=>{if(done||!mine())return;done=true;micSheet(c)};
+ r.onaudiostart=()=>test.t.push(setTimeout(go,150));r.onresult=go;r.onerror=e=>e.error==='aborted'||e.error==='no-speech'||bad(e.error);
+ test.t.push(setTimeout(()=>bad('noanswer'),8000));
+ try{r.start()}catch{bad('not-allowed')}
+};
 $('goTap').onclick=()=>begin('tap');
-if(!SR){$('goMic').hidden=true;$('micNote').hidden=false;$('micNote').textContent='This browser can’t check speech. Use Chrome or Safari for that, or play without the mic.'}
+if(!SR){$('goMic').hidden=$('micTest').hidden=true;$('micNote').hidden=false;$('micNote').textContent='This browser can’t check speech. Use Chrome or Safari for that, or play without the mic.'}
 $('mic').onclick=()=>{const it=run.item;if(!it||!run.on)return;if(run.mode==='tap'){if(it.phase==='turn')right(false)}else if(it.phase==='tap'){it.phase='listen';mic.open()}};
 $('replay').onclick=hear;
 // Hint shows the spelling without the sound. If it is already showing, play the sound instead.
