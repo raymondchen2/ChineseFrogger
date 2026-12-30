@@ -1,2 +1,34 @@
 # ChineseFrogger
-Game to learn chinese 
+
+A speaking game for learning Cantonese and Mandarin. A very fat frog climbs a pond, one lily pad per word. Hear a word, say it back, and he hops. Say a word from memory five times, with no help, and it becomes a sticker.
+
+**Play:** https://chinesefrogger.netlify.app (Safari or Chrome, with the mic allowed)
+
+## Run it on your computer
+
+There is nothing to install or build. In this folder run `python3 -m http.server 8000`, then open http://localhost:8000. Opening `index.html` directly mostly works, but browsers ask for the mic every time.
+
+## Ways to help
+
+- **Speak Cantonese or Mandarin?** Check the words and tones in `index.html` (search for `DECKS`) and open an issue for anything that sounds off.
+- **Mic not working?** Tap **Check my mic**, then **Copy a report**, and paste it into an issue. The report lists your browser, your mic's name and the words the game heard. Read it before you post it.
+- **Want to code?** Make a branch, change it, run the test below and open a pull request.
+
+## Add a word
+
+1. In `index.html`, find `DECKS` and add a `word(...)` line to a category: English, drawing name, then the Cantonese characters and Jyutping, then the Mandarin characters, Pinyin with tone numbers, and Pinyin with tone marks. Use `/` between accepted readings. Other everyday ways to say it go in `also`.
+2. Add a drawing with the same name to `ART`. Each one sits on y=0 and is about 100 wide.
+3. Every character must be in `jyut.js` or `pinyin.js`, or the word can never be marked right. The test catches this.
+
+A new category also needs an entry in `CATS`.
+
+## Test
+
+    pip install playwright && playwright install chromium
+    python tests/play_test.py
+
+It plays every category in both languages against a stand-in speech engine, including one that copies a Safari bug. It does not test a real microphone, so try that yourself too.
+
+## How listening works
+
+The game uses the browser's own speech recognition, which may send audio to Apple or Google. It compares sounds, not characters, so a homophone still counts. On Apple devices the player taps the mic for each word, and the game never cuts a listening session short, because Safari can stop hearing after that.

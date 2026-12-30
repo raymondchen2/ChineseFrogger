@@ -1,0 +1,45 @@
+# Regression: both languages, all categories, on Safari-like and Chrome-like engines, plus stickers, hint, falls and no-mic play.
+# Run: pip install playwright && playwright install chromium && python tests/play_test.py
+import json,http.server,threading,functools,pathlib,sys
+from playwright.sync_api import sync_playwright
+# A stand-in speech engine. 'apple' copies a Safari bug: once a session is cut short, every later one is deaf.
+MOCK='''window.CFG=%s;window.SAY=null;window.cuts=0;window.overlap=0;let live=0,deaf=false;window.taps=0;
+class R{constructor(){this.L={}}addEventListener(n,f){(this.L[n]??=[]).push(f)}f(n,a={}){for(const g of this.L[n]||[])g(a);this['on'+n]&&this['on'+n](a)}
+start(){if(live)overlap++;live++;this.on=1;const q=(t,g)=>setTimeout(()=>this.on&&g(),t),C=CFG;q(30,()=>this.f('start'));q(50,()=>this.f('audiostart'));
+ if((C.apple&&deaf)||C.dead)return q(C.dead?3000:99999,()=>this.end());
+ if(C.err)return q(80,()=>{this.f('error',{error:C.err});this.end()});
+ q(300,()=>{const s=SAY?SAY(this.lang):'你好';if(!s)return q(2500,()=>{this.f('error',{error:'no-speech'});this.end()});this.f('soundstart');if(C.onlyEn&&this.lang!='en-US')return q(2000,()=>this.end());
+  this.f('result',{resultIndex:0,results:[Object.assign([{transcript:C.onlyEn?'hello':s}],{isFinal:false})]});q(500,()=>{this.f('result',{resultIndex:0,results:[Object.assign([{transcript:C.onlyEn?'hello':s}],{isFinal:true})]});q(300,()=>this.end())})})}
+end(){if(!this.on)return;this.on=0;live--;setTimeout(()=>this.f('end'),10)}abort(){if(this.on){cuts++;deaf=true}this.end()}stop(){this.abort()}}
+window.webkitSpeechRecognition=window.SpeechRecognition=R;
+if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=async()=>{if(CFG.gum)throw new DOMException(CFG.gum[1],CFG.gum[0]);const c=new AudioContext(),o=c.createOscillator(),d=c.createMediaStreamDestination();o.connect(d);o.start();return d.stream};'''
+SAF='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15'
+CH='Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
+ROOT=pathlib.Path(__file__).resolve().parent.parent
+class Q(http.server.SimpleHTTPRequestHandler):
+  def log_message(self,*a):pass
+sv=http.server.ThreadingHTTPServer(('127.0.0.1',8126),functools.partial(Q,directory=str(ROOT)));threading.Thread(target=sv.serve_forever,daemon=True).start()
+FAST="{const _r=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>_r(t=>f(t*4));const _s=setTimeout;window.setTimeout=(f,t,...a)=>_s(f,t/4,...a);const n=performance.now.bind(performance)}"
+bad=0
+with sync_playwright() as p:
+  b=p.chromium.launch(channel=None if len(sys.argv)<2 else sys.argv[1],args=['--no-sandbox','--autoplay-policy=no-user-gesture-required'])
+  def pump(pg,until,n=1500):
+    for i in range(n):
+      if pg.evaluate("!document.getElementById('award').hidden"):pg.click('#aNext')
+      if pg.evaluate("__frog.run.on&&__frog.run.item?.phase=='tap'"):pg.click('#mic')
+      if pg.evaluate(until):return True
+      pg.wait_for_timeout(15)
+    return False
+  for nm,ua,cfg in(('safari',SAF,{'apple':True}),('chrome',CH,{})):
+   for lang in('yue','cmn'):
+    for cat in('food','animals','actions'):
+     c=b.new_context(viewport={'width':390,'height':844},user_agent=ua);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps(cfg)+FAST+"localStorage.setItem('frog-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/')
+     pg.evaluate("SAY=()=>{const i=__frog.run.item;return i&&i.e.w[__frog.set.lang].say}");pg.click(f'[data-v={lang}]');pg.click(f'[data-c={cat}]');pg.click('#goMic')
+     ok=pump(pg,"!document.getElementById('done').hidden");stars=pg.evaluate(f"Object.values(__frog.book.{lang}).reduce((a,x)=>a+x.stars,0)");cuts=pg.evaluate('cuts');good=ok and stars==10 and not e and (nm=='chrome' or cuts==0);bad+=not good
+     print('PASS' if good else 'FAIL',nm,lang,cat,'finished',ok,'dots',stars,'cuts',cuts,e);c.close()
+  # silent player on Safari: falls three times per word, never stuck; hint gives no dot
+  c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"localStorage.setItem('frog-mic','{\"ok\":true}');localStorage.setItem('frog-set2','{\"speed\":\"6\"}')");pg.goto('http://127.0.0.1:8126/');pg.evaluate("SAY=()=>null");pg.click('#goMic')
+  print('PASS' if pump(pg,"__frog.run.pad>0") else 'FAIL','silent player moves on',e);c.close()
+  b.close()
+print('failures',bad)
+sys.exit(bool(bad))

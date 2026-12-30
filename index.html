@@ -60,6 +60,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 #ctl .side{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--pit);display:grid;place-items:center}#ctl .side svg{width:31px;height:31px}
 #mic{position:relative;width:148px;height:148px;border-radius:50%;background:none;display:grid;place-items:center;color:var(--plum)}
 #mic b{width:116px;height:116px;border-radius:50%;background:#b9c9c6;display:grid;place-items:center;transition:background .2s}#mic.on b{background:var(--pink)}
+#mic.tap b{animation:beat 1s ease-in-out infinite alternate}@keyframes beat{to{transform:scale(1.09)}}
 #mic b svg{width:58px;height:58px}
 #ring{position:absolute;inset:0;width:148px;height:148px;transform:rotate(-90deg);fill:none;stroke-width:9}
 #override{min-height:44px;padding:0 20px;border-radius:22px;background:var(--pond);color:#fff;margin-top:6px}
@@ -74,6 +75,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 #mcSteps{display:grid;gap:8px;text-align:left}#mcSteps li{display:flex;align-items:center;gap:12px;font-size:18px}
 #mcSteps li::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:3px solid #7383a8}
 #mcSteps li.ok::before{background:#237530;border-color:#237530}#mcSteps li.bad::before{background:#c4145c;border-color:#c4145c}
+#mcLevel{height:14px;border-radius:7px;background:#d5dae4;overflow:hidden}#mcLevel i{display:block;height:100%;width:0;background:#237530}
 #mcHeard{min-height:24px;font-size:20px;font-weight:900}#mcHelp{text-align:left;font-weight:700}#mcGo:disabled{background:#d5dae4;color:#596a8f;box-shadow:none;cursor:default}
 #gains{display:grid;gap:6px}#gains li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}#gains img{width:44px;height:44px}#gains .dots i{width:13px;height:13px}
 </style></head><body>
@@ -102,10 +104,10 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <section class="sheet" id="detail" hidden><div><img class="pic" alt=""><h2></h2><p class="say"></p><div class="dots"></div><p class="msg"></p><button class="big" id="dHear">Hear it</button><button class="soft" data-close>Back to the book</button></div></section>
 <section class="sheet" id="miccheck" hidden><div><h2>Mic check</h2><p id="mcSay"></p>
 <ul id="mcSteps"><li data-s="open">The browser can use the mic</li><li data-s="sound">It hears a sound</li><li data-s="words">It understands words</li></ul>
-<p id="mcHeard" role="status"></p><p class="note" id="mcHelp" hidden></p>
-<button class="big" id="mcGo">Start climbing</button><button class="soft" id="mcRetry">Try again</button><button class="soft" id="mcBack">Back</button></div></section>
+<p id="mcHeard" role="status"></p><div id="mcLevel" hidden><i></i></div><p class="note" id="mcHelp" hidden></p>
+<button class="big" id="mcGo">Start climbing</button><button class="soft" id="mcRetry">Try again</button><button class="soft" data-report hidden>Copy a report for the maker</button><button class="soft" id="mcBack">Back</button></div></section>
 <section class="sheet" id="award" hidden><div><p style="font-size:26px;font-weight:900">New sticker!</p><img class="pic" alt=""><h2></h2><p class="say"></p><button class="big" id="aNext">Stick it in my book</button></div></section>
-<section class="sheet" id="paused" hidden><div><h2>Paused</h2><p>Your stickers and dots are saved.</p><button class="big" id="resume">Keep hopping</button><button class="soft" id="quit">Back to my stickers</button></div></section>
+<section class="sheet" id="paused" hidden><div><h2>Paused</h2><p>Your stickers and dots are saved.</p><button class="big" id="resume">Keep hopping</button><button class="soft" id="quit">Back to my stickers</button><button class="soft" data-report>Mic trouble? Copy a report</button></div></section>
 <section class="sheet" id="done" hidden><div><h2>You reached the top!</h2><p id="sum"></p><ul id="gains"></ul><button class="big" id="again">Climb again</button><button class="soft" id="toBook">See my stickers</button></div></section>
 <script src="jyut.js"></script><script src="pinyin.js"></script>
 <script>
@@ -157,7 +159,10 @@ const ALL=Object.values(DECKS).flat();
 let deck=DECKS.food;const $=i=>document.getElementById(i);
 
 /* ---------- Languages. fold = what "forgiving" ignores: tones, plus sound mergers common among native speakers ---------- */
-const localCodes=/Edg\/|^((?!Chrome|Chromium|CriOS|Android).)*Safari/.test(navigator.userAgent);
+const UA=navigator.userAgent,iPhone=/iPhone|iPad|CriOS|FxiOS/.test(UA)||navigator.maxTouchPoints>1&&/Mac/.test(UA);
+const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(UA),mac=!iPhone&&/Mac/.test(UA),appName=safari?'Safari':/Edg/.test(UA)?'Edge':'Chrome';
+// Apple's speech engine (Safari, and every browser on iPhone) goes deaf if a session is cut short, so there we never cut one.
+const apple=safari||iPhone,localCodes=apple||/Edg/.test(UA);
 const LANGS={
  yue:{name:'Cantonese',letters:'Jyutping',main:JYUT,alt:JYUT_ALT,codes:['yue-Hant-HK','zh-HK'],region:'Cantonese (Hong Kong)',
   voice:v=>/^(zh[-_]hk|yue)/i.test(v.lang)||/cantonese|粵|粤/i.test(v.name),
@@ -216,25 +221,39 @@ const hush=()=>{talk++;synth?.cancel()};
 
 /* ---------- Voice in. Closed while the game speaks, so it never hears itself ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const mic={rec:null,want:false,live:false,worked:false,swaps:0,net:0,busy:0,
- open(){this.want=true;if(!this.rec)this.make()},
- close(){this.want=this.live=false;try{this.rec?.abort()}catch{}},
- make(){
-  const r=this.rec=new SR(),born=run.item;r.lang=lang().codes[0];r.continuous=r.interimResults=true;r.maxAlternatives=8;
-  r.onstart=()=>{if(this.want){this.live=this.worked=true;turn()}};
-  r.onresult=e=>{if(!this.want||run.item!==born)return;this.net=this.busy=0;const a=[];let fin=false;
+// A short diary of what the mic did, for the Copy report button.
+const diary=[],note=(k,x='')=>{diary.push(`${(performance.now()/1000).toFixed(1)} ${k}${x?' '+x:''}`);if(diary.length>90)diary.shift()};
+function watch(r,tag){for(const e of['start','audiostart','soundstart','speechstart','speechend','audioend','nomatch','end'])r.addEventListener(e,()=>note(tag+' '+e));r.addEventListener('error',e=>note(tag+' ERROR',e.error+' '+(e.message||'')));r.addEventListener('result',e=>{const x=e.results[e.results.length-1];note(tag+' heard',`${x[0].transcript}${x.isFinal?' (final)':''}`)})}
+// One phrase per session. tap: the player taps the mic for each word (always on Apple devices, elsewhere only if hands-free fails).
+const mic={rec:null,want:false,live:false,tap:apple,worked:false,swaps:0,net:0,busy:0,deaf:0,waiting:[],
+ listen(){
+  this.want=true;if(this.rec)return this.quiet(()=>{if(run.item?.phase==='listen')mic.listen()});
+  const r=this.rec=new SR(),born=run.item;let sound=false;watch(r,'game');note('game open',lang().codes[0]+(this.tap?' tap':' auto'));
+  r.lang=lang().codes[0];r.continuous=false;r.interimResults=true;r.maxAlternatives=8;
+  const ear=()=>{sound=true;mic.deaf=0};r.onsoundstart=r.onspeechstart=ear;
+  r.onstart=()=>{if(mic.want){mic.live=mic.worked=true;turn()}};
+  r.onresult=e=>{ear();mic.net=mic.busy=0;if(!mic.want||run.item!==born)return;const a=[];let fin=false;
    for(let i=0;i<e.results.length;i++){for(const x of e.results[i])a.push(x.transcript);if(i>=e.resultIndex&&e.results[i].isFinal)fin=true}heard(a,fin)};
   r.onerror=e=>{const c=e.error;
-   if(c==='not-allowed'||c==='service-not-allowed'){if(this.worked&&run.on){this.want=false;needTap()}else micGone(c)}
-   else if(c==='audio-capture'&&++this.busy>3)micGone(c);
-   else if(c==='language-not-supported'){lang().codes.reverse();if(++this.swaps>1)micGone(c)}
-   else if(c==='network'&&++this.net>2)micGone(c)};
-  r.onend=()=>{if(this.rec===r)this.rec=null;this.live=false;if(this.want)setTimeout(()=>{if(this.want&&!this.rec)this.make()},120)};
-  try{r.start()}catch{this.rec=null;this.want=false;needTap()}
+   if(c==='not-allowed'||c==='service-not-allowed'){if(mic.worked&&run.on)mic.tap=true;else{mic.done(r);micGone(c)}}
+   else if(c==='audio-capture'){if(++mic.busy>3){mic.done(r);micGone(c)}}
+   else if(c==='language-not-supported'){lang().codes.reverse();if(++mic.swaps>1){mic.done(r);micGone(c)}}
+   else if(c==='network'&&++mic.net>2){mic.done(r);micGone(c)}};
+  r.onend=()=>{if(mic.rec!==r)return;if(!sound&&mic.want&&++mic.deaf>1&&!mic.tap){mic.tap=true;note('switching to tap')}mic.done(r);
+   const it=run.item;if(!mic.want||!run.on||it!==born||!/listen|turn/.test(it?.phase))return;
+   if(mic.tap)needTap();else setTimeout(()=>{if(mic.want&&!mic.rec&&run.item===born&&run.on&&/listen|turn/.test(born.phase))mic.listen()},150)};
+  try{r.start()}catch(x){note('game start failed',x.name);this.done(r);this.tap=true;needTap()}
+ },
+ done(r){if(this.rec!==r)return;this.rec=null;this.live=false;const w=this.waiting;this.waiting=[];w.forEach(f=>f())},
+ // Stop caring about the current session, then call back once it is really over.
+ quiet(then){
+  this.want=this.live=false;const r=this.rec;if(!r)return then?.();if(then)this.waiting.push(then);
+  const kill=()=>{if(this.rec!==r)return;note('game cut');try{r.abort()}catch{}setTimeout(()=>this.done(r),500)};
+  if(apple)setTimeout(kill,then?2500:9000);else kill();
  }};
 function micGone(why){leave();micSheet(why)}
 // Some phones only open the mic from a tap.
-function needTap(){if(!run.item)return;run.item.phase='tap';status('Tap the mic, then say it')}
+function needTap(){const it=run.item;if(!it||!run.on)return;it.phase='tap';status(it.heard?`I heard “${it.heard}”. Tap and try again`:it.e.recall?'Remember it? Tap the mic and say it':'Tap the mic, then say it')}
 
 /* ---------- The climb ---------- */
 const run={on:false,mode:null,q:[],item:null,pad:0,cam:0,gain:{},hops:0,wait:0,t:0,last:null};
@@ -261,7 +280,7 @@ function begin(mode){
  $('mic').setAttribute('aria-label',mode==='mic'?'Microphone':'I said it');
  view('play');hopText();status('Up we go!');size();
 }
-function leave(){run.on=false;run.item=null;hush();mic.close();view('home')}
+function leave(){run.on=false;run.item=null;hush();mic.quiet();view('home')}
 function view(v){$('home').hidden=v!=='home';$('play').hidden=v!=='play';for(const s of document.querySelectorAll('.sheet'))s.hidden=true;if(v==='home')drawBook()}
 function next(){
  if(!run.q.length)return finish();
@@ -270,13 +289,14 @@ function next(){
 }
 function hear(){
  const it=run.item;if(!it||!/listen|turn|tap/.test(it.phase))return;
- it.e.wasRecall||=it.e.recall;it.e.helped=true;it.e.recall=false;it.phase='listen';mic.close();status('Listen');
- speak(it.e.w,()=>{if(run.item===it&&run.on)ready()});
+ it.e.wasRecall||=it.e.recall;it.e.helped=true;it.e.recall=false;it.phase='listen';status('Listen');
+ mic.quiet(()=>{if(run.item===it&&run.on)speak(it.e.w,()=>{if(run.item===it&&run.on)ready()})});
 }
-function ready(){const it=run.item;if(run.mode!=='mic')return turn();
- // a short pause lets phones switch from the speaker back to the mic
- setTimeout(()=>{if(run.item!==it||!run.on||it.phase!=='listen')return;mic.open();
-  setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live){mic.close();needTap()}},2500)},180)}
+function ready(){
+ const it=run.item;if(run.mode!=='mic')return turn();if(mic.tap)return needTap();
+ setTimeout(()=>{if(run.item!==it||!run.on||it.phase!=='listen')return;mic.listen();
+  setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live){note('never opened');mic.tap=true;mic.quiet(needTap)}},3000)},120);
+}
 function turn(){
  const it=run.item;if(!it||!/listen|tap/.test(it.phase))return;it.phase='turn';
  status(it.miss?'Say it again':run.mode==='mic'?(it.e.recall?'From memory, say it!':'Your turn, say it!'):(it.e.recall?'Say it from memory, then tap':'Say it, then tap'));
@@ -284,11 +304,11 @@ function turn(){
 function heard(a,fin){
  const it=run.item;if(!it||it.phase!=='turn')return;
  if(a.some(x=>matches(x,it.e.w,set.tones==='strict')))return right(true);
- if(fin){it.miss++;it.left=Math.max(it.left,.45);const s=sounds(a[0]||'');status(s?`I heard “${s}”. Try again`:'Didn’t catch that. Try again');$('override').hidden=false}
+ if(fin){it.miss++;it.left=Math.max(it.left,.45);const s=it.heard=sounds(a[0]||'')||(a[0]||'').trim();status(s?`I heard “${s}”. Try again`:'Didn’t catch that. Try again');$('override').hidden=false}
 }
 function right(checked){
  const it=run.item;if(!it||!/listen|turn|tap/.test(it.phase))return;
- const e=it.e,r=rec(e.w);mic.close();hush();$('override').hidden=true;run.q.shift();
+ const e=it.e,r=rec(e.w);hush();$('override').hidden=true;run.q.shift();
  let msg=e.recall&&!e.helped?'You remembered!':'Yes!';
  if(!e.recall)r.known=true;
  if(e.recall&&checked&&!e.helped&&r.stars<NEED){
@@ -296,10 +316,10 @@ function right(checked){
   if(r.stars===NEED)it.award=true;else msg=`${r.stars} of ${NEED} for the sticker`;
  }else if(checked&&!e.extra&&e.wasRecall){const c=card(e.w,true);c.extra=true;run.q.splice(Math.min(3,run.q.length),0,c)}
  save('frog-book',book);status(msg);hopText();it.phase='hop';it.t=0;it.said=!e.recall;
- if(e.recall)speak(e.w,()=>it.said=true);
+ mic.quiet(e.recall?()=>speak(e.w,()=>it.said=true):null);
 }
 function fall(){
- const it=run.item;it.phase='fall';it.t=0;mic.close();$('override').hidden=true;
+ const it=run.item;it.phase='fall';it.t=0;it.heard='';mic.quiet();$('override').hidden=true;
  it.e.wasRecall||=it.e.recall;it.e.falls++;it.e.helped=true;it.e.recall=false;
  status(it.e.falls>2?'We’ll practise that one later':it.e.wasRecall?'Splash! Listen again':'Splash! One more time');
 }
@@ -470,8 +490,6 @@ $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again 
 
 /* ---------- Controls ---------- */
 // Mic check: three steps, so when something fails we can say which one and how to fix it.
-const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(navigator.userAgent),iPhone=/iPhone|iPad|CriOS|FxiOS/.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent),mac=!iPhone&&/Mac/.test(navigator.userAgent);
-const appName=safari?'Safari':/Edg/.test(navigator.userAgent)?'Edge':'Chrome';
 const HELP={
  'not-allowed':()=>iPhone?`Mic access is blocked. In your device’s Settings, find ${appName} and allow Microphone and Speech Recognition, then reload this page. If you opened the link inside another app, open it in Safari.`:`Mic access is blocked for this site. ${safari?'In the menu bar choose Safari, Settings for this website, and set Microphone to Allow.':'Click the icon to the left of the web address and set Microphone to Allow.'}${mac?` Also check System Settings, Privacy & Security, Microphone, and turn on ${appName}.`:''} Then reload this page.`,
  'service-not-allowed':()=>safari||iPhone?`Speech recognition is off on this device. Turn on Siri or Dictation in ${iPhone?'Settings':'System Settings'}, then reload this page.`:'Speech recognition is blocked in this browser. Try Chrome or Safari outside of a private window.',
@@ -480,50 +498,65 @@ const HELP={
  'language-not-supported':()=>`This browser can’t recognise ${lang().name}. Try ${safari?'Chrome':'Safari'}.`,
  'silent':()=>`The mic is open but no sound is coming in. Check which microphone is chosen as the input${mac?' in System Settings, Sound':''}, and that it isn’t muted.`,
  'nowords':()=>`It hears you, but no words are coming back.${safari||iPhone?' Check that Siri or Dictation is turned on.':' Check the internet connection, and turn off any VPN or ad blocker.'} Speak a little louder and try again.`,
+ 'system':()=>`Your computer is blocking ${appName} from the mic, not this site.${mac?` Open System Settings, Privacy & Security, Microphone, turn on ${appName}, then quit and reopen it.`:' Allow it in your system’s privacy settings, then reopen the browser.'}`,
+ 'nolang':()=>`Speech recognition works here in English but not in ${lang().name}. Try ${safari?'Chrome':'Safari'}.`,
  'noanswer':()=>`The browser never opened the mic. Look for a permission question near the top of the screen.${safari||iPhone?' If there is none, turn on Siri or Dictation in Settings.':''} Then try again.`};
 const step=(k,c)=>{document.querySelector(`#mcSteps [data-s=${k}]`).className=c};
-const test={r:null,t:[],stop(){this.t.forEach(clearTimeout);this.t=[];const r=this.r;this.r=null;if(r)try{r.abort()}catch{}}};
+const test={r:null,t:[],stream:null,ctx:null,id:0,
+ stop(){this.id++;this.t.forEach(clearTimeout);this.t=[];this.stream?.getTracks().forEach(t=>t.stop());this.stream=null;this.ctx?.close();this.ctx=null;const r=this.r;this.r=null;$('mcLevel').hidden=true;if(r&&!apple)try{r.abort()}catch{}}};
 function micHelp(code){
- const at={silent:'sound',nowords:'words',network:'words','language-not-supported':'words'}[code]||'open';step(at,'bad');
- $('mcHeard').textContent='';$('mcHelp').hidden=false;$('mcHelp').textContent=(HELP[code]||(()=>'The mic stopped unexpectedly. Try again.'))()+` (${code})`;$('mcRetry').hidden=false;
+ const at={silent:'sound',nowords:'words',network:'words',nolang:'words','language-not-supported':'words'}[code]||'open';step(at,'bad');
+ $('mcHeard').textContent='';$('mcHelp').hidden=false;$('mcHelp').textContent=(HELP[code]||(()=>'The mic stopped unexpectedly. Try again.'))()+` (${code})`;$('mcRetry').hidden=false;document.querySelector('#miccheck [data-report]').hidden=false;note('check failed',code);
 }
 function micSheet(code){
- test.stop();for(const k of['open','sound','words'])step(k,'');$('miccheck').hidden=false;$('mcHelp').hidden=true;$('mcHeard').textContent='';$('mcGo').disabled=true;$('mcRetry').hidden=true;
- $('mcSay').textContent=set.lang==='yue'?'Say hello: “nei hou”':'Say hello: “nǐ hǎo”';
+ test.stop();for(const k of['open','sound','words'])step(k,'');$('miccheck').hidden=false;$('mcHelp').hidden=true;$('mcHeard').textContent='';$('mcGo').disabled=true;$('mcRetry').hidden=true;document.querySelector('#miccheck [data-report]').hidden=true;
+ $('mcSay').textContent=(set.lang==='yue'?'Say hello: “nei hou”':'Say hello: “nǐ hǎo”')+'. Keep saying it until all three light up.';
  if(code)return micHelp(code);
- const r=test.r=new SR(),mine=()=>test.r===r,later=(f,ms)=>test.t.push(setTimeout(()=>mine()&&f(),ms));let opened=false,sound=false,words=false,failed=false;
- const fail=c=>{if(failed||words)return;failed=true;test.stop();micHelp(c)};
- const heardSound=()=>{if(!mine()||sound)return;sound=true;step('open','ok');step('sound','ok');later(()=>fail('nowords'),9000)};
- const ready=()=>{if(!mine()||opened)return;opened=true;step('open','ok');$('mcHeard').textContent='Listening…';later(()=>{if(!sound)fail('silent')},9000)};
- r.lang=lang().codes[0];r.continuous=r.interimResults=true;
- r.onaudiostart=ready;r.onsoundstart=r.onspeechstart=heardSound;
- r.onresult=e=>{if(!mine())return;ready();heardSound();const t=e.results[e.results.length-1][0].transcript.trim();if(!t)return;words=true;step('words','ok');$('mcHeard').textContent=`It works! I heard “${sounds(t)||t}”`;$('mcGo').disabled=false;mic.worked=true};
- r.onerror=e=>{if(!mine()||e.error==='aborted')return;if(e.error==='language-not-supported'&&mic.swaps++<1){lang().codes.reverse();return micSheet()}fail(e.error==='no-speech'?(sound?'nowords':'silent'):e.error)};
- r.onend=()=>{if(!mine()||failed)return;if(words)test.r=null;else fail(sound?'nowords':opened?'silent':'noanswer')};
- later(()=>{if(!opened)fail('noanswer')},12000);
- try{r.start()}catch{fail('not-allowed')}
+ const id=test.id,mine=()=>test.id===id,later=(f,ms)=>test.t.push(setTimeout(()=>mine()&&f(),ms));
+ let sound=false,words=false,over=false,tries=[...lang().codes,'en-US'],n=0,opened=false;
+ const fail=c=>{if(over||!mine())return;over=true;test.stop();micHelp(c)};
+ const isOpen=()=>{if(!opened){opened=true;step('open','ok');$('mcHeard').textContent='Listening…'}};
+ const heardSound=()=>{isOpen();if(!sound){sound=true;step('sound','ok')}};
+ const attempt=()=>{
+  const code=tries[n],r=test.r=new SR();let ended=false,got=false;watch(r,'check');note('check open',code);r.lang=code;r.continuous=false;r.interimResults=true;
+  // no answer in this language code: try the next one, then plain English to see if the service works at all
+  const nextTry=()=>{if(ended||over||!mine())return;ended=true;if(!apple)try{r.abort()}catch{}n++;if(n<tries.length)later(attempt,400);else fail(sound?'nowords':opened?'silent':'noanswer')};
+  r.onaudiostart=isOpen;r.onsoundstart=r.onspeechstart=heardSound;
+  r.onresult=e=>{if(!mine()||over)return;heardSound();const t=e.results[e.results.length-1][0].transcript.trim();if(!t)return;
+   if(code==='en-US')return fail('nolang');
+   got=words=true;step('words','ok');$('mcHeard').textContent=`It works! I heard “${sounds(t)||t}”`;mic.worked=true;if(lang().codes[0]!==code)lang().codes.reverse();if(!apple)$('mcGo').disabled=false;else later(()=>$('mcGo').disabled=false,3000)};
+  r.onerror=e=>{if(!mine()||over||e.error==='aborted'||e.error==='no-speech')return;if(e.error==='language-not-supported')return nextTry();fail(e.error)};
+  r.onend=()=>{if(!mine()||over)return;if(got){test.r=null;$('mcGo').disabled=false}else nextTry()};
+  later(nextTry,9000);
+  try{r.start()}catch(x){note('check start failed',x.name);fail('not-allowed')}
+ };
+ // Apple devices: open only the speech engine, since a second mic user upsets it. Elsewhere, watch the raw mic level too.
+ if(apple||!navigator.mediaDevices?.getUserMedia)return attempt();
+ later(()=>{if(!opened)fail('noanswer')},20000);
+ navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
+  if(!mine())return st.getTracks().forEach(t=>t.stop());test.stream=st;note('mic is',st.getAudioTracks()[0]?.label);isOpen();$('mcLevel').hidden=false;
+  const c=test.ctx=new AudioContext(),an=c.createAnalyser(),buf=new Float32Array(an.fftSize=1024);c.createMediaStreamSource(st).connect(an);c.resume?.();let peak=0;
+  const tick=()=>{if(!mine()||over)return;an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;q=Math.sqrt(q/buf.length);if(q>peak){peak=q;if(q>.012)heardSound()}$('mcLevel').firstChild.style.width=Math.min(100,q*500)+'%';test.t.push(setTimeout(tick,60))};tick();later(()=>note('loudest level',peak.toFixed(4)),8000);
+  attempt();
+ }).catch(x=>{note('mic refused',x.name+' '+x.message);fail(x.name==='NotAllowedError'?(/system/i.test(x.message)?'system':'not-allowed'):'audio-capture')});
 }
 function closeCheck(){test.stop();$('miccheck').hidden=true}
-// Leave the old session time to close before the climb opens its own.
-function climb(){closeCheck();save('frog-mic',{ok:true});if(synth&&voice){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}setTimeout(()=>begin('mic'),350)}
+const unlock=()=>{if(synth&&voice){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}; // phones only allow sound after a tap
+function climb(){closeCheck();save('frog-mic',{ok:true});unlock();setTimeout(()=>begin('mic'),apple?100:350)}
 $('mcGo').onclick=climb;$('mcRetry').onclick=$('micTest').onclick=()=>micSheet();$('mcBack').onclick=closeCheck;
-$('goMic').onclick=()=>{
- synth?.cancel();$('micNote').hidden=true;if(!load('frog-mic',{ok:false}).ok)return micSheet();
- // Checked before on this device: just make sure the mic really opens, then go.
- test.stop();const r=test.r=new SR(),mine=()=>test.r===r;r.lang=lang().codes[0];let done=false;
- const go=()=>{if(done||!mine())return;done=true;mic.worked=true;climb()},bad=c=>{if(done||!mine())return;done=true;micSheet(c)};
- r.onaudiostart=()=>test.t.push(setTimeout(go,150));r.onresult=go;r.onerror=e=>e.error==='aborted'||e.error==='no-speech'||bad(e.error);
- test.t.push(setTimeout(()=>bad('noanswer'),8000));
- try{r.start()}catch{bad('not-allowed')}
+$('goMic').onclick=()=>{synth?.cancel();$('micNote').hidden=true;if(!load('frog-mic',{ok:false}).ok)return micSheet();unlock();begin('mic')};
+for(const b of document.querySelectorAll('[data-report]'))b.onclick=async()=>{
+ const t=`Fat Frog mic report\n${UA}\nlanguage ${set.lang} ${lang().codes.join(',')}, tap ${mic.tap}, voice ${voice?voice.name+' '+voice.lang:'none'}\n`+diary.join('\n');
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied. Paste it in a message'}catch{const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='width:100%;height:120px;font:12px monospace';b.replaceWith(x);x.select()}
 };
 $('goTap').onclick=()=>begin('tap');
 if(!SR){$('goMic').hidden=$('micTest').hidden=true;$('micNote').hidden=false;$('micNote').textContent='This browser can’t check speech. Use Chrome or Safari for that, or play without the mic.'}
-$('mic').onclick=()=>{const it=run.item;if(!it||!run.on)return;if(run.mode==='tap'){if(it.phase==='turn')right(false)}else if(it.phase==='tap'){it.phase='listen';mic.open()}};
+$('mic').onclick=()=>{const it=run.item;if(!it||!run.on)return;if(run.mode==='tap'){if(it.phase==='turn')right(false)}else if(it.phase==='tap'){it.phase='listen';status('Listening…');mic.listen()}};
 $('replay').onclick=hear;
 // Hint shows the spelling without the sound. If it is already showing, play the sound instead.
 $('hint').onclick=()=>{const it=run.item;if(!it||!/listen|turn|tap/.test(it.phase))return;if(it.e.show||set.jyut&&!it.e.recall)return hear();it.e.wasRecall||=it.e.recall;it.e.show=it.e.helped=true;it.left=Math.max(it.left,.5)};
 $('override').onclick=()=>right(false);
-function pause(){if(!run.on)return;run.on=false;hush();mic.close();const it=run.item;if(it&&/turn|tap/.test(it.phase))it.phase='listen';if(it&&it.phase==='hop')it.said=true;$('paused').hidden=false}
+function pause(){if(!run.on)return;run.on=false;hush();mic.quiet();const it=run.item;if(it&&/turn|tap/.test(it.phase))it.phase='listen';if(it&&it.phase==='hop')it.said=true;$('paused').hidden=false}
 $('pause').onclick=pause;$('quit').onclick=$('toBook').onclick=leave;$('again').onclick=()=>begin(run.mode);
 $('resume').onclick=()=>{$('paused').hidden=true;run.on=true;const it=run.item;if(it?.phase==='listen')it.e.recall?ready():hear()};
 $('aNext').onclick=()=>{$('award').hidden=true;run.on=true};
@@ -533,9 +566,9 @@ addEventListener('keydown',e=>{if(e.code==='Escape')run.on?pause():!$('paused').
 for(const k of['lang','jyut','speed','tones'])choose(k,set[k]);
 let last=0;
 function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
- if(!$('play').hidden){if(run.on)update(dt);draw();const it=run.item,left=it&&/turn|tap|listen/.test(it.phase)?it.left*100:0;$('time').style.visibility=left>1?'':'hidden';$('time').setAttribute('stroke-dasharray',`${Math.max(0,left)} 100`);$('mic').classList.toggle('on',!!it&&(it.phase==='turn'||it.phase==='tap'))}
+ if(!$('play').hidden){if(run.on)update(dt);draw();const it=run.item,left=it&&/turn|tap|listen/.test(it.phase)?it.left*100:0;$('time').style.visibility=left>1?'':'hidden';$('time').setAttribute('stroke-dasharray',`${Math.max(0,left)} 100`);$('mic').classList.toggle('tap',it?.phase==='tap');$('mic').classList.toggle('on',!!it&&(it.phase==='turn'||it.phase==='tap'))}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__frog={run,book,ALL,DECKS,matches,plan,set,ART};
+window.__frog={mic,diary,run,book,ALL,DECKS,matches,plan,set,ART};
 }
 </script></body></html>
