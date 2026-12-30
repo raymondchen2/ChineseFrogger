@@ -159,10 +159,11 @@ const ALL=Object.values(DECKS).flat();
 let deck=DECKS.food;const $=i=>document.getElementById(i);
 
 /* ---------- Languages. fold = what "forgiving" ignores: tones, plus sound mergers common among native speakers ---------- */
+const NATIVE=!!window.FrogNative; // the iPhone app supplies its own mic and voice, see ios/
 const UA=navigator.userAgent,iPhone=/iPhone|iPad|CriOS|FxiOS/.test(UA)||navigator.maxTouchPoints>1&&/Mac/.test(UA);
-const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(UA),mac=!iPhone&&/Mac/.test(UA),appName=safari?'Safari':/Edg/.test(UA)?'Edge':'Chrome';
+const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(UA),mac=!iPhone&&/Mac/.test(UA),appName=NATIVE?'Fat Frog':safari?'Safari':/Edg/.test(UA)?'Edge':'Chrome';
 // Apple's speech engine (Safari, and every browser on iPhone) goes deaf if a session is cut short, so there we never cut one.
-const apple=safari||iPhone,localCodes=apple||/Edg/.test(UA);
+const apple=!NATIVE&&(safari||iPhone),localCodes=apple||NATIVE||/Edg/.test(UA);
 const LANGS={
  yue:{name:'Cantonese',letters:'Jyutping',main:JYUT,alt:JYUT_ALT,codes:['yue-Hant-HK','zh-HK'],region:'Cantonese (Hong Kong)',
   voice:v=>/^(zh[-_]hk|yue)/i.test(v.lang)||/cantonese|粵|粤/i.test(v.name),
@@ -229,7 +230,7 @@ const mic={rec:null,want:false,live:false,tap:apple,worked:false,swaps:0,net:0,b
  listen(){
   this.want=true;if(this.rec)return this.quiet(()=>{if(run.item?.phase==='listen')mic.listen()});
   const r=this.rec=new SR(),born=run.item;let sound=false;watch(r,'game');note('game open',lang().codes[0]+(this.tap?' tap':' auto'));
-  r.lang=lang().codes[0];r.continuous=false;r.interimResults=true;r.maxAlternatives=8;
+  r.lang=lang().codes[0];r.continuous=false;r.interimResults=true;r.maxAlternatives=8;r.hints=deck.map(w=>w[set.lang].say); // only the app uses hints
   const ear=()=>{sound=true;mic.deaf=0};r.onsoundstart=r.onspeechstart=ear;
   r.onstart=()=>{if(mic.want){mic.live=mic.worked=true;turn()}};
   r.onresult=e=>{ear();mic.net=mic.busy=0;if(!mic.want||run.item!==born)return;const a=[];let fin=false;
@@ -491,7 +492,7 @@ $('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again 
 /* ---------- Controls ---------- */
 // Mic check: three steps, so when something fails we can say which one and how to fix it.
 const HELP={
- 'not-allowed':()=>iPhone?`Mic access is blocked. In your device’s Settings, find ${appName} and allow Microphone and Speech Recognition, then reload this page. If you opened the link inside another app, open it in Safari.`:`Mic access is blocked for this site. ${safari?'In the menu bar choose Safari, Settings for this website, and set Microphone to Allow.':'Click the icon to the left of the web address and set Microphone to Allow.'}${mac?` Also check System Settings, Privacy & Security, Microphone, and turn on ${appName}.`:''} Then reload this page.`,
+ 'not-allowed':()=>iPhone?`Mic access is blocked. In your device’s Settings, find ${appName} and allow Microphone and Speech Recognition, then reload this page. ${NATIVE?'':'If you opened the link inside another app, open it in Safari.'}`:`Mic access is blocked for this site. ${safari?'In the menu bar choose Safari, Settings for this website, and set Microphone to Allow.':'Click the icon to the left of the web address and set Microphone to Allow.'}${mac?` Also check System Settings, Privacy & Security, Microphone, and turn on ${appName}.`:''} Then reload this page.`,
  'service-not-allowed':()=>safari||iPhone?`Speech recognition is off on this device. Turn on Siri or Dictation in ${iPhone?'Settings':'System Settings'}, then reload this page.`:'Speech recognition is blocked in this browser. Try Chrome or Safari outside of a private window.',
  'audio-capture':()=>`${appName} can’t get sound from a microphone. Close other apps or tabs that are using it, check that one is connected and chosen as the input${mac?', and check System Settings, Privacy & Security, Microphone':''}.`,
  'network':()=>'The mic works, but the browser can’t reach its speech service. Check the internet connection and turn off any VPN or ad blocker. Some browsers, such as Brave, don’t include this service.',
@@ -531,7 +532,7 @@ function micSheet(code){
   try{r.start()}catch(x){note('check start failed',x.name);fail('not-allowed')}
  };
  // Apple devices: open only the speech engine, since a second mic user upsets it. Elsewhere, watch the raw mic level too.
- if(apple||!navigator.mediaDevices?.getUserMedia)return attempt();
+ if(apple||NATIVE||!navigator.mediaDevices?.getUserMedia)return attempt();
  later(()=>{if(!opened)fail('noanswer')},20000);
  navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{
   if(!mine())return st.getTracks().forEach(t=>t.stop());test.stream=st;note('mic is',st.getAudioTracks()[0]?.label);isOpen();$('mcLevel').hidden=false;

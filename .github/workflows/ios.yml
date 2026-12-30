@@ -1,0 +1,11 @@
+name: iPhone app builds
+on:
+  push: {paths: ['ios/**', 'index.html', '.github/workflows/ios.yml']}
+  pull_request: {paths: ['ios/**', 'index.html']}
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -project ios/FatFrog.xcodeproj -scheme FatFrog -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

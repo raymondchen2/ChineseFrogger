@@ -29,6 +29,19 @@ A new category also needs an entry in `CATS`.
 
 It plays every category in both languages against a stand-in speech engine, including one that copies a Safari bug. It does not test a real microphone, so try that yourself too.
 
+## The iPhone app
+
+`ios/` holds a small app that runs this same game with the iPhone's own speech recognition and voices. It copies the web files in when it builds, so there is only one game to edit.
+
+To put it on your own iPhone for free you need a Mac with Xcode 16 or newer, and iOS 17 or newer on the phone:
+
+1. Open `ios/FatFrog.xcodeproj`.
+2. In Xcode's settings, add your Apple Account.
+3. Select the FatFrog target, open **Signing & Capabilities** and choose your name as the team. If the bundle identifier is taken, change it to something unique.
+4. Plug in the phone, pick it at the top of the window and press Run. The phone may ask you to turn on Developer Mode and to trust your account.
+
+Installed this way, the app stops opening after 7 days until you press Run again.
+
 ## How listening works
 
 The game uses the browser's own speech recognition, which may send audio to Apple or Google. It compares sounds, not characters, so a homophone still counts. On Apple devices the player taps the mic for each word, and the game never cuts a listening session short, because Safari can stop hearing after that.
