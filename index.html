@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fat frog Chinese</title>
-<meta name="claude:search" content="A phone-first speaking game for learning food and animal words in Cantonese or Mandarin. A very fat frog hops up a pond from lily pad to lily pad; each hop needs a food or animal named out loud before the pad sinks. Naming one five times from memory, with no help, adds its sticker to a bright blue sticker book on the home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
+<meta name="claude:search" content="A phone-first speaking game for learning food, animal and action words in Cantonese or Mandarin. A very fat frog hops up a pond from lily pad to lily pad; each hop needs the word for a food, animal or action said out loud before the pad sinks. Naming one five times from memory, with no help, adds its sticker to a bright blue sticker book on the home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Help a very fat frog climb the pond by naming foods and animals out loud in Cantonese or Mandarin.">
+<meta name="description" content="Help a very fat frog climb the pond by saying foods, animals and actions out loud in Cantonese or Mandarin.">
 <meta property="og:title" content="Fat Frog: learn Cantonese and Mandarin out loud">
 <meta property="og:description" content="Say the word, hop the frog, fill the sticker book. Works on phones and computers.">
 <meta name="theme-color" content="#2a6df4">
@@ -31,8 +31,8 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 #book{position:relative;background:var(--paper);border-radius:28px;box-shadow:0 8px 0 var(--deep);padding:14px 10px 10px;margin-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #cats{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
-#cats button{flex:1 0 auto;min-height:48px;border-radius:18px;padding:0 12px;background:#e4eafa;display:flex;justify-content:center;align-items:baseline;gap:8px;line-height:48px;font-size:19px;font-weight:900}
-#cats small{font-size:15px;font-weight:700}#cats button[aria-pressed=true]{background:var(--yellow)}
+#cats button{flex:1 0 96px;min-height:54px;border-radius:18px;padding:5px 8px 3px;background:#e4eafa;display:grid;place-content:center;justify-items:center;line-height:1.1;font-size:19px;font-weight:900}
+#cats small{font-size:14px;font-weight:700}#cats button[aria-pressed=true]{background:var(--yellow)}
 #cats button:focus-visible{outline-color:var(--ink);outline-offset:-3px;box-shadow:none}
 #grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:276px}#grid li{width:25%}
 #grid button{width:100%;background:none;display:grid;justify-items:center;align-content:start;height:92px;border-radius:14px}
@@ -128,9 +128,22 @@ animals:[
  word('Crab','crab','蟹','haai5','螃蟹','pang2 xie4','páng xiè',{cmn:['xie4']}),
  word('Sheep','sheep','羊','joeng4','羊','yang2','yáng',{yue:['min4 joeng4'],cmn:['mian2 yang2']}),
  word('Goose','goose','鵝','ngo4/ngo2','鹅','e2','é'),
- word('Squid','squid','魷魚','jau4 jyu4/jyu2','鱿鱼','you2 yu2','yóu yú')]};
-// The categories on the home screen, in order. eats: the frog swallows it on landing; otherwise it hops away.
-const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false}];
+ word('Squid','squid','魷魚','jau4 jyu4/jyu2','鱿鱼','you2 yu2','yóu yú')],
+actions:[
+ word('Eat','eat','食嘢','sik6 je5','吃饭','chi1 fan4','chī fàn',{yue:['sik6 faan6','sik6'],cmn:['chi1','chi1 dong1 xi1/xi5']}),
+ word('Drink','drink','飲水','jam2 seoi2','喝水','he1 shui3','hē shuǐ',{yue:['jam2 je5','jam2'],cmn:['he1','he1 dong1 xi1/xi5']}),
+ word('Run','run','跑步','paau2 bou6','跑步','pao3 bu4','pǎo bù',{yue:['paau2','zau2'],cmn:['pao3']}),
+ word('Walk','walk','行路','haang4 lou6','走路','zou3 lu4','zǒu lù',{yue:['haang4'],cmn:['zou3']}),
+ word('Sleep','sleep','瞓覺','fan3 gaau3','睡觉','shui4 jiao4','shuì jiào',{yue:['fan3'],cmn:['shui4']}),
+ word('Play','playing','玩','waan2','玩','wan2','wán',{cmn:['wan2 er2/er5']}),
+ word('Jump','jump','跳','tiu3','跳','tiao4','tiào'),
+ word('Swim','swim','游水','jau4 seoi2','游泳','you2 yong3','yóu yǒng',{yue:['jau4 wing6'],cmn:['you2 shui3']}),
+ word('Study','study','讀書','duk6 syu1','学习','xue2 xi2','xué xí',{yue:['wan1 syu1'],cmn:['du2 shu1','nian4 shu1']}),
+ word('Drive','drive','揸車','zaa1 ce1','开车','kai1 che1','kāi chē',{yue:['hoi1 ce1']}),
+ word('Fly','fly','飛','fei1','飞','fei1','fēi'),
+ word('Fight','fight','打交','daa2 gaau1','打架','da3 jia4','dǎ jià',{yue:['daa2 gaa3']})]};
+// The categories on the home screen, in order. eats: the frog swallows it on landing; otherwise it leaps away.
+const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false},{id:'actions',name:'Actions',eats:false}];
 const ALL=Object.values(DECKS).flat();
 let deck=DECKS.food;const $=i=>document.getElementById(i);
 
@@ -318,7 +331,32 @@ const el=(x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,7);
 const rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
 const path=(d,f,s,w=3)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(p)}};
 // Every food sits on y=0 and is about 100 wide.
+// The frog's orange friend acts out the verbs. Feet at (0,0), about 76 tall.
+function pal(x,y,k,o={}){
+ const [c,d]=o.c||['#f58a2c','#c7641a'];g.save();g.translate(x,y);g.rotate(o.r||0);g.scale(k,k);
+ if(!o.head){el(0,-22,25,23,d);el(0,-23,23,21,c);el(0,-18,16,14,'#ffe3b0')}
+ el(0,-50,30,20,c);
+ for(const e of[-1,1]){el(15*e,-66,11,11,c);
+  if(o.shut)path(`M${15*e-6}-65q6 6 12 0`,null,'#2a1020',3);
+  else{el(15*e,-66,8,8,'#fff');el(15*e+(o.look||0)*3,-65,4.500,5,'#2a1020')}
+  el(21*e,-49,5,3.500,'#ff6f4d')}
+ if(o.open)el(0,-46,8,o.open,'#7a1f2b');else if(o.grit)path('M-9-44q9-7 18 0',null,'#8a3f0c',3.500);else path('M-11-48q11 10 22 0',null,'#8a3f0c',3.500);
+ g.restore();
+}
+const limb=(d,w=8,c='#c7641a')=>path(d,null,c,w);
 const ART={
+ eat(){pal(0,-12,1.05,{open:8});limb('M22-40C36-40 40-52 34-62');path('M10-62L48-78M14-56L50-66',null,'#7a3b12',4);path('M8-60q6 4 4 12',null,'#ffe08a',4);path('M-44-34H44C42-10 24 0 0 0C-24 0-42-10-44-34Z','#fff');path('M44-34C42-10 24 0 0 0C20-8 28-20 28-34Z','#cfdcec');path('M-42-24H41',null,'#2a6df4',5);el(0,-35,44,8,'#e8eef8');path('M-30-38q8-10 16 0t16 0t16 0t12 0',null,'#ffcf4a',7)},
+ drink(){pal(-12,0,1.1,{look:1,open:5});limb('M-34-24C-30-14-6-12 14-22M12-40C20-34 22-30 28-28');path('M12-58H52L46-2H18Z','#d8f3ff');path('M15-40H49L46-2H18Z','#4fb7f0');path('M40-40H49L46-2H38Z','#2f8fd0');path('M12-58H52L51-50H13Z','#fff');path('M34-20L26-78L6-84',null,'#f2385a',5);el(26,-26,4,4,'#d8f3ff');el(36,-14,3,3,'#d8f3ff')},
+ run(){path('M-60-70h22M-66-46h24M-58-22h20',null,'#9fd8ff',6);limb('M4-26C20-26 34-22 40-8L52-10',10);limb('M-6-24C-14-10-26-8-38-14L-44-24',10);limb('M14-44C28-40 36-46 40-56M-10-44C-20-34-30-36-34-46');pal(6,-12,1.08,{r:.28,look:1,open:6});},
+ walk(){for(const[x,y]of[[-62,-4],[-46,-10]])el(x,y,6,4,'#8a5a2a');rr(-38,-56,22,40,9,'#2a6df4');rr(-38,-38,12,16,5,'#1c4fc0');limb('M-6-18L-16-2L-6-1M10-18L22-2L34-1',9);pal(4,-10,1.08,{look:1});limb('M20-40C30-34 34-26 32-18');path('M-22-93C-20-114 28-114 30-93Z','#2f8a3a');path('M-32-92H42',null,'#1f6b2e',7)},
+ sleep(){rr(-62,-60,9,60,4,'#7a4520');rr(53,-36,9,36,4,'#7a4520');rr(-58,-22,116,14,4,'#a8642f');rr(-54,-40,108,22,9,'#fff');el(-30,-46,25,13,'#dfe8f7');g.save();g.translate(4,-28);pal(-30,30,.86,{shut:true,head:true});g.restore();path('M-14-44C8-58 40-52 54-38V-18H-20C-24-28-22-38-14-44Z','#5b7cf0');path('M-14-44C-22-38-24-28-20-18H-8C-12-28-10-38-4-48Z','#cdd8ff');const z=(x,y,q)=>path(`M${x}${y}h${q}l${-q} ${q}h${q}`,null,'#8fa6ff',q*.3);z(14,-84,12);z(34,-106,17)},
+ playing(){limb('M-20-40C-34-48-38-58-36-70M20-40C32-48 36-56 36-66');pal(0,0,1.02,{open:7});g.save();g.translate(0,-98);el(0,0,20,20,'#fff');path('M0-20A20 20 0 0 1 17 10L0 0Z','#f2385a');path('M17 10A20 20 0 0 1-17 10L0 0Z','#2a6df4');path('M-17 10A20 20 0 0 1 0-20L0 0Z','#ffd21f');el(0,0,4,4,'#fff');g.restore();rr(34,-24,24,24,4,'#2fa85a');rr(39,-19,14,14,3,'#6fd08d');path('M-58 0L-45-26L-32 0Z','#f2385a')},
+ jump(){el(0,-3,34,6,'#0d5a56');path('M-52-20q-8-22 0-44M52-20q8-22 0-44',null,'#ffd21f',6);limb('M-14-46C-34-44-36-28-24-24M14-46C34-44 36-28 24-24',10);limb('M-20-66C-36-72-40-84-36-98M20-66C36-72 40-84 36-98');pal(0,-32,1.02,{open:8})},
+ swim(){limb('M-22-34C-40-48-52-40-58-26M22-34C36-62 54-62 60-46',10);pal(0,-4,1.12,{open:6});g.save();g.translate(0,-4);g.scale(1.12,1.12);path('M-28-66H28',null,'#173a8a',5);el(-15,-66,11,9,'#173a8a');el(15,-66,11,9,'#173a8a');el(-15,-66,8,6,'#9fe3ff');el(15,-66,8,6,'#9fe3ff');g.restore();path('M-64-24q11-12 21 0t21 0t21 0t21 0t21 0t21 0V0H-64Z','#3fa9f0');path('M-64-12q11-9 21 0t21 0t21 0t21 0t21 0t21 0V0H-64Z','#1f7fd0')},
+ study(){pal(0,-10,1.1,{look:0});g.save();g.translate(0,-10);g.scale(1.1,1.1);g.strokeStyle='#1a2a5c';g.lineWidth=3.500;for(const e of[-15,15]){g.beginPath();g.ellipse(e,-65,10.500,10.500,0,0,7);g.stroke()}path('M-5-65h10',null,'#1a2a5c',3.500);g.restore();path('M0-34C-16-46-40-44-54-38V-6C-40-12-16-12 0-2C16-12 40-12 54-6V-38C40-44 16-46 0-34Z','#2a6df4');path('M0-34C-16-44-36-43-48-39V-12C-36-15-16-14 0-6Z','#fff');path('M0-34C16-44 36-43 48-39V-12C36-15 16-14 0-6Z','#e6ecf8');path('M-38-32q14-3 28 4M-38-23q14-3 28 4M10-28q14-7 28-4M10-19q14-7 28-4',null,'#9fb0d4',3);el(-50,-26,7,6,'#f58a2c');el(50,-26,7,6,'#f58a2c')},
+ drive(){pal(-6,-22,1,{look:1});path('M22-44L34-72L42-72L34-44Z','#bfe8ff');path('M-64-20C-64-44-52-48-30-46H28C46-46 62-40 64-20V-12H-64Z','#e2323f');path('M-64-20V-12H64V-20C40-14-40-14-64-20Z','#b01f30');el(58,-30,5,7,'#ffe371');limb('M8-44C16-52 20-52 24-52',7);path('M20-60L30-46',null,'#1b2233',5);for(const x of[-34,36]){el(x,-13,14,14,'#1b2233');el(x,-13,6,6,'#d5dce8')}},
+ fly(){for(const[x,y]of[[-34,-14],[24,-6]]){el(x,y,22,9,'#fff');el(x+6,y-7,12,9,'#fff')}path('M-8-58C-30-74-56-66-64-46C-52-46-50-38-54-26C-36-32-18-34-6-36Z','#e2323f');path('M-8-46C-26-50-42-44-54-26C-36-32-18-34-6-36Z','#b01f30');limb('M-14-34L-34-30M-10-26L-28-18',9);g.save();g.translate(4,-22);pal(0,0,.98,{r:.55,look:1});g.restore();limb('M24-46C38-50 46-58 54-68',10);el(56,-71,7,7,'#f58a2c')},
+ fight(){const b=['#8a6bf0','#5b3fc4'];limb('M-34-10L-42 0M-22-10L-16 0');limb('M34-10L42 0M22-10L16 0',8,b[1]);pal(-31,-4,.86,{r:-.08,look:1,grit:true});pal(31,-4,.86,{r:.08,look:-1,grit:true,c:b});path('M0-112L7-92L26-98L15-82L30-70L10-70L0-52L-10-70L-30-70L-15-82L-26-98L-7-92Z','#ffd21f');path('M0-98L4-87L14-89L8-80L15-74L5-73L0-64L-5-73L-15-74L-8-80L-14-89L-4-87Z','#fff');for(const e of[-1,1]){el(9*e,-32,11,11,'#e2323f');el(9*e+3*e,-36,4,3,'#ff8a8f');rr(e<0?-27:17,-37,10,11,3,'#fff')}},
  chicken(){path('M30-58C44-92 62-88 56-72C66-70 60-52 40-30Z','#9c4a16');path('M-6-12v12M14-12v12M-14 0h14M6 0h14',null,'#f2a91e',5);el(4,-38,42,30,'#c9651f');el(2,-42,38,26,'#e58a3a');el(-26,-70,19,20,'#e58a3a');path('M-38-84C-44-100-32-102-29-94C-28-106-14-104-17-92C-8-98-4-86-14-82Z','#e02f3a');path('M-42-72L-58-65L-42-60Z','#ffc42e');path('M-42-60C-48-50-38-46-35-56Z','#e02f3a');el(-32,-73,3.5,4.5,'#2a1210');path('M-8-46C6-58 30-54 38-42C28-24 2-24-8-46Z','#b9581a')},
  fish(){path('M34-40L62-66C56-48 56-32 62-14Z','#1f6fb0');path('M-12-66C-2-86 22-82 26-62Z','#1f6fb0');path('M-6-16C2 0 16 0 18-18Z','#1f6fb0');el(-6,-40,48,29,'#3f9fe0');g.save();g.beginPath();g.ellipse(-6,-40,48,29,0,0,7);g.clip();el(-6,-18,50,18,'#d8f0ff');g.restore();path('M-22-62C-10-50-10-30-22-18',null,'#1f6fb0',4);path('M0-52q8 5 0 11M14-50q8 5 0 11M4-34q8 5 0 11',null,'#1f6fb0',3.500);el(-36,-46,7,7,'#fff');el(-37,-46,4,4,'#10203a');path('M-53-34q6 4 12 1',null,'#1f6fb0',3)},
  pig(){path('M44-44C60-56 62-38 52-38',null,'#e27a94',5);for(const x of[-28,-10,16,32])rr(x-7,-16,14,16,4,'#e27a94');el(6,-38,46,29,'#e98aa2');el(4,-41,43,26,'#f7a8bb');path('M-46-72L-48-96L-26-84ZM-2-72L2-96L-20-84Z','#e27a94');el(-24,-62,31,28,'#f7a8bb');el(-26,-55,15,11,'#e27a94');el(-31,-55,3,4.500,'#8f3350');el(-21,-55,3,4.500,'#8f3350');el(-38,-70,3.500,4.500,'#3a1420');el(-12,-70,3.500,4.500,'#3a1420')},
@@ -405,7 +443,7 @@ function paint(fn,on){
  else x.drawImage(flat('#d5dae4'),0,0);
  g=old;return out.toDataURL();
 }
-const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(w.art==='cow'?149:140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:240);g.scale(1.9,1.9);ART[w.art]()},on);
+const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(w.art==='cow'?149:w.art==='run'?148:140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:240);g.scale(1.9,1.9);ART[w.art]()},on);
 $('logo').src=paint(()=>frog(140,268,.82,{}),true);
 
 /* ---------- Sticker book ---------- */
