@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Fat frog Chinese</title>
-<meta name="claude:search" content="A phone-first speaking game for learning food words in Cantonese or Mandarin. A very fat frog hops up a pond from lily pad to lily pad; each hop needs a food named out loud before the pad sinks. Naming a food five times from memory, with no help, adds its sticker to a bright blue sticker book on the home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
+<meta name="claude:search" content="A phone-first speaking game for learning food and animal words in Cantonese or Mandarin. A very fat frog hops up a pond from lily pad to lily pad; each hop needs a food or animal named out loud before the pad sinks. Naming one five times from memory, with no help, adds its sticker to a bright blue sticker book on the home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Help a very fat frog climb the pond by naming foods out loud in Cantonese or Mandarin.">
+<meta name="description" content="Help a very fat frog climb the pond by naming foods and animals out loud in Cantonese or Mandarin.">
 <meta property="og:title" content="Fat Frog: learn Cantonese and Mandarin out loud">
-<meta property="og:description" content="Name the food, hop the frog, fill the sticker book. Works on phones and computers.">
+<meta property="og:description" content="Say the word, hop the frog, fill the sticker book. Works on phones and computers.">
 <meta name="theme-color" content="#2a6df4">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;900&display=swap">
@@ -29,8 +29,12 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 #top{display:flex;justify-content:space-between;align-items:center;color:#fff;height:92px;margin-bottom:-10px;padding:0 6px}
 #top h1{font-size:clamp(36px,12vw,48px);line-height:1;font-weight:900}#top img{height:112px;margin-right:-4px}
 #book{position:relative;background:var(--paper);border-radius:28px;box-shadow:0 8px 0 var(--deep);padding:14px 10px 10px;margin-bottom:12px}
-#book header{display:flex;justify-content:space-between;align-items:baseline;padding:0 8px 4px}#book h2{font-size:22px;font-weight:900}#got{color:#c4145c;font-weight:900;font-size:18px;white-space:nowrap}
-#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#cats{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+#cats button{flex:1 0 auto;min-height:48px;border-radius:18px;padding:0 12px;background:#e4eafa;display:flex;justify-content:center;align-items:baseline;gap:8px;line-height:48px;font-size:19px;font-weight:900}
+#cats small{font-size:15px;font-weight:700}#cats button[aria-pressed=true]{background:var(--yellow)}
+#cats button:focus-visible{outline-color:var(--ink);outline-offset:-3px;box-shadow:none}
+#grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:276px}#grid li{width:25%}
 #grid button{width:100%;background:none;display:grid;justify-items:center;align-content:start;height:92px;border-radius:14px}
 #grid button:focus-visible,#detail button:focus-visible{outline-color:var(--ink);box-shadow:none}
 #grid img{height:62px;width:62px}
@@ -71,7 +75,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 </style></head><body>
 <main id="home"><div>
 <div id="top"><h1>Fat Frog</h1><img id="logo" alt=""></div>
-<section id="book"><header><h2>My food stickers</h2><span id="got"></span></header><ul id="grid"></ul></section>
+<section id="book"><h2 class="sr">My stickers</h2><div id="cats" role="group" aria-label="Category"></div><ul id="grid"></ul></section>
 <div class="seg full" data-set="lang" role="group" aria-label="Language"><button data-v="yue">Cantonese</button><button data-v="cmn">Mandarin</button></div>
 <div class="row"><span>Show or hide pronunciation</span><div class="seg two" data-set="jyut" role="group" aria-label="Show or hide pronunciation"><button data-v="1">Show</button><button data-v="">Hide</button></div></div>
 <div class="row"><span>Speed</span><div class="seg" data-set="speed" role="group" aria-label="Speed"><button data-v="12">Slow</button><button data-v="9">Normal</button><button data-v="6">Fast</button></div></div>
@@ -99,8 +103,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 {
 /* ---------- Words. Add a deck here (animals next). Each language has: say = what the voice reads,
    sy = target syllables with tone numbers ("/" separates accepted readings), and for Mandarin
-   show = Pinyin with tone marks. art = drawing below. ---------- */
-const word=(en,art,say,sy,csay,csy,show)=>({en,art,yue:{say,sy},cmn:{say:csay,sy:csy,show}});
+   show = Pinyin with tone marks. art = drawing below. also = other everyday names that count as right. ---------- */
+const word=(en,art,say,sy,csay,csy,show,also={})=>({en,art,yue:{say,sy,also:also.yue||[]},cmn:{say:csay,sy:csy,show,also:also.cmn||[]}});
 const DECKS={food:[
  word('Apple','apple','蘋果','ping4 gwo2','苹果','ping2 guo3','píng guǒ'),
  word('Banana','banana','香蕉','hoeng1 ziu1','香蕉','xiang1 jiao1','xiāng jiāo'),
@@ -113,8 +117,22 @@ const DECKS={food:[
  word('Egg tart','tart','蛋撻','daan6/daan2 taat1/taat3','蛋挞','dan4 ta4','dàn tà'),
  word('Pineapple','pine','菠蘿','bo1 lo4','菠萝','bo1 luo2','bō luó'),
  word('BBQ pork bun','bun','叉燒包','caa1 siu1 baau1','叉烧包','cha1 shao1 bao1','chā shāo bāo'),
- word('Strawberry','berry','士多啤梨','si6 do1 be1 lei2/lei4','草莓','cao3 mei2','cǎo méi')]};
-const deck=DECKS.food, $=i=>document.getElementById(i);
+ word('Strawberry','berry','士多啤梨','si6 do1 be1 lei2/lei4','草莓','cao3 mei2','cǎo méi')],
+animals:[
+ word('Chicken','chicken','雞','gai1','鸡','ji1','jī'),
+ word('Fish','fish','魚','jyu4/jyu2','鱼','yu2','yú',{yue:['gam1 jyu4/jyu2'],cmn:['jin1 yu2']}),
+ word('Pig','pig','豬','zyu1','猪','zhu1','zhū'),
+ word('Cow','cow','牛','ngau4','牛','niu2','niú',{yue:['naai5 ngau4'],cmn:['nai3 niu2']}),
+ word('Duck','duck','鴨','aap3/aap2','鸭子','ya1 zi5/zi3','yā zi',{cmn:['ya1']}),
+ word('Shrimp','shrimp','蝦','haa1','虾','xia1','xiā'),
+ word('Crab','crab','蟹','haai5','螃蟹','pang2 xie4','páng xiè',{cmn:['xie4']}),
+ word('Sheep','sheep','羊','joeng4','羊','yang2','yáng',{yue:['min4 joeng4'],cmn:['mian2 yang2']}),
+ word('Goose','goose','鵝','ngo4/ngo2','鹅','e2','é'),
+ word('Squid','squid','魷魚','jau4 jyu4/jyu2','鱿鱼','you2 yu2','yóu yú')]};
+// The categories on the home screen, in order. eats: the frog swallows it on landing; otherwise it hops away.
+const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false}];
+const ALL=Object.values(DECKS).flat();
+let deck=DECKS.food;const $=i=>document.getElementById(i);
 
 /* ---------- Languages. fold = what "forgiving" ignores: tones, plus sound mergers common among native speakers ---------- */
 const localCodes=/Edg\/|^((?!Chrome|Chromium|CriOS|Android).)*Safari/.test(navigator.userAgent);
@@ -132,19 +150,26 @@ const lang=()=>LANGS[set.lang];
 const plain=w=>w[set.lang].show||w[set.lang].sy.split(' ').map(s=>s.split('/')[0]).join(' ');
 
 /* ---------- Pronunciation matching ---------- */
+// Counting words and endings people naturally add, as in "one duck" or "little pig".
+const EXTRA=/[一隻只條条頭头個个仔啊呀小大老]/g;
 function matches(text,w,strict){
- const {read,fold}=lang(),h=[...text].filter(c=>read[c]),t=w[set.lang].sy.split(' ').map(s=>s.split('/'));
- const same=(a,b)=>strict?a===b:fold(a)===fold(b);
- for(let i=0;i+t.length<=h.length;i++)
-  if(t.every((opts,k)=>read[h[i+k]].some(r=>opts.some(o=>same(r,o)))))return true;
- return false;
+ const {read,fold}=lang(),L=w[set.lang],same=(a,b)=>strict?a===b:fold(a)===fold(b);
+ return[L.sy,...L.also].some(sy=>{
+  const t=sy.split(' ').map(s=>s.split('/')),h=[...(t.length<2?text.replace(EXTRA,''):text)].filter(c=>read[c]);
+  const hit=(c,opts)=>read[c].some(r=>opts.some(o=>same(r,o)));
+  // One-syllable words turn up inside many others, so nothing else may be in the answer.
+  if(t.length<2)return h.length>0&&h.length<4&&h.every(c=>hit(c,t[0]));
+  for(let i=0;i+t.length<=h.length;i++)if(t.every((o,k)=>hit(h[i+k],o)))return true;
+  return false;
+ });
 }
 const sounds=t=>[...t].map(c=>lang().first[c]).filter(Boolean).slice(-5).map(s=>set.jyut?s:s.replace(/\d/,'')).join(' ');
 
 /* ---------- Settings and sticker book (kept on this device, one book per language) ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let set=load('frog-set2',{lang:'yue',speed:'12',tones:'easy',jyut:'1'});if(!LANGS[set.lang])set.lang='yue';
+let set=load('frog-set2',{lang:'yue',cat:'food',speed:'12',tones:'easy',jyut:'1'});if(!LANGS[set.lang])set.lang='yue';if(!DECKS[set.cat])set.cat='food';deck=DECKS[set.cat];
+const cat=()=>CATS.find(c=>c.id===set.cat);
 const book=load('frog-book',{yue:{},cmn:{}}),NEED=5;
 // known = repeated correctly at least once; stars = named from memory with no help
 const rec=w=>book[set.lang][w.en]??={known:false,stars:0};
@@ -201,7 +226,7 @@ const run={on:false,mode:null,q:[],item:null,pad:0,cam:0,gain:{},hops:0,wait:0,t
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const status=t=>$('status').textContent=t;
 const card=(w,recall)=>({w,recall,helped:!recall,falls:0,extra:false});
-// Five foods at a time: new ones are heard once, then each is asked twice from memory, spaced apart.
+// Five words at a time: new ones are heard once, then each is asked twice from memory, spaced apart.
 function plan(){
  const todo=deck.filter(w=>!has(w)).slice(0,5),got=shuffle(deck.filter(has));
  const lanes=todo.map(w=>[...(rec(w).known?[]:[card(w,false)]),card(w,true),card(w,true)]);
@@ -262,7 +287,7 @@ function fall(){
 }
 function finish(){
  run.on=false;run.item=null;const g=deck.filter(w=>run.gain[w.en]);
- $('sum').textContent=g.length?'Words you remembered with no help:':run.mode==='tap'?'Dots only count when the game hears you, so play with your voice to earn stickers.':'No dots this time. Say a food from memory, with no hint, to earn one.';
+ $('sum').textContent=g.length?'Words you remembered with no help:':run.mode==='tap'?'Dots only count when the game hears you, so play with your voice to earn stickers.':'No dots this time. Say a word from memory, with no hint, to earn one.';
  $('gains').innerHTML=g.map(w=>`<li><img alt="" src="${pic(w,true)}"><span>${w.en}</span><div class="dots" role="img" aria-label="${rec(w).stars} of ${NEED}">${dots(rec(w).stars)}</div></li>`).join('');
  $('done').hidden=false;$('again').focus({preventScroll:true});
 }
@@ -276,7 +301,7 @@ function update(dt){
  const it=run.item;if(!it){if((run.wait-=dt)<=0)next();return}
  it.t+=dt;
  if(it.phase==='turn'){it.left-=dt/ +set.speed;if(it.left<=0)fall()}
- else if(it.phase==='hop'){if(!it.landed&&it.t>HOP){it.landed=true;run.pad++;run.hops++}
+ else if(it.phase==='hop'){if(!it.landed&&it.t>HOP){it.landed=true;run.pad++;if(cat().eats)run.hops++}
   if(it.t>HOP+.55&&it.said){run.item=null;run.wait=.15;if(it.award)award(it.e.w)}}
  else if(it.phase==='fall'&&it.t>FALL){
   if(it.e.falls>2){run.q.shift();hopText();it.phase='hop';it.t=0;it.said=true}
@@ -294,6 +319,16 @@ const rr=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fi
 const path=(d,f,s,w=3)=>{const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(p)}};
 // Every food sits on y=0 and is about 100 wide.
 const ART={
+ chicken(){path('M30-58C44-92 62-88 56-72C66-70 60-52 40-30Z','#9c4a16');path('M-6-12v12M14-12v12M-14 0h14M6 0h14',null,'#f2a91e',5);el(4,-38,42,30,'#c9651f');el(2,-42,38,26,'#e58a3a');el(-26,-70,19,20,'#e58a3a');path('M-38-84C-44-100-32-102-29-94C-28-106-14-104-17-92C-8-98-4-86-14-82Z','#e02f3a');path('M-42-72L-58-65L-42-60Z','#ffc42e');path('M-42-60C-48-50-38-46-35-56Z','#e02f3a');el(-32,-73,3.5,4.5,'#2a1210');path('M-8-46C6-58 30-54 38-42C28-24 2-24-8-46Z','#b9581a')},
+ fish(){path('M34-40L62-66C56-48 56-32 62-14Z','#1f6fb0');path('M-12-66C-2-86 22-82 26-62Z','#1f6fb0');path('M-6-16C2 0 16 0 18-18Z','#1f6fb0');el(-6,-40,48,29,'#3f9fe0');g.save();g.beginPath();g.ellipse(-6,-40,48,29,0,0,7);g.clip();el(-6,-18,50,18,'#d8f0ff');g.restore();path('M-22-62C-10-50-10-30-22-18',null,'#1f6fb0',4);path('M0-52q8 5 0 11M14-50q8 5 0 11M4-34q8 5 0 11',null,'#1f6fb0',3.500);el(-36,-46,7,7,'#fff');el(-37,-46,4,4,'#10203a');path('M-53-34q6 4 12 1',null,'#1f6fb0',3)},
+ pig(){path('M44-44C60-56 62-38 52-38',null,'#e27a94',5);for(const x of[-28,-10,16,32])rr(x-7,-16,14,16,4,'#e27a94');el(6,-38,46,29,'#e98aa2');el(4,-41,43,26,'#f7a8bb');path('M-46-72L-48-96L-26-84ZM-2-72L2-96L-20-84Z','#e27a94');el(-24,-62,31,28,'#f7a8bb');el(-26,-55,15,11,'#e27a94');el(-31,-55,3,4.500,'#8f3350');el(-21,-55,3,4.500,'#8f3350');el(-38,-70,3.500,4.500,'#3a1420');el(-12,-70,3.500,4.500,'#3a1420')},
+ cow(){path('M52-52C62-44 58-24 56-16',null,'#3a2f33',4);for(const x of[-22,-6,28,44])rr(x-7,-22,14,22,3,'#e6dcd6');for(const x of[-22,-6,28,44])rr(x-7,-6,14,6,2,'#3a2f33');rr(-28,-66,82,48,20,'#fff');path('M8-66C2-46 26-40 32-66ZM40-18C28-30 40-46 54-42V-30C54-22 48-18 40-18Z','#3a2f33');path('M-54-90C-58-104-46-106-44-92ZM-14-90C-10-104-22-106-24-92Z','#e8c98c');el(-60,-80,11,7,'#3a2f33',.3);el(-8,-80,11,7,'#3a2f33',-.3);el(-34,-72,24,26,'#fff');path('M-34-97C-16-98-8-80-14-66C-26-66-34-78-34-97Z','#3a2f33');el(-34,-54,21,13,'#f7b3bd');el(-41,-55,3,4,'#a24d60');el(-27,-55,3,4,'#a24d60');el(-44,-76,3.500,5,'#201418');el(-23,-77,5,6,'#fff');el(-23,-76,3.500,5,'#201418')},
+ duck(){path('M-4-10v10M14-10v10M-14 0h14M4 0h14',null,'#f0781e',5);path('M30-46C48-50 60-66 58-74C68-52 60-14 14-12C-24-12-40-34-28-52C-14-48 10-40 30-46Z','#f2b81c');path('M30-50C46-54 58-66 58-74C64-50 54-18 12-17C-22-17-38-36-26-54C-12-50 12-44 30-50Z','#ffd84a');el(-22,-72,23,23,'#ffd84a');path('M-40-76C-58-80-66-70-62-64C-54-58-44-60-38-64Z','#f0781e');path('M-62-67q12 3 22-1',null,'#b9500c',2.500);el(-28,-78,4,5,'#2a1a08');path('M2-42C16-50 36-44 42-34C28-22 6-24 2-42Z','#f2b81c')},
+ shrimp(){path('M-34-66C-60-84-62-104-50-110M-30-68C-46-92-36-108-24-110',null,'#c9421c',3);path('M-22-34l-12 16M-8-28l-8 18M8-26l-2 18',null,'#c9421c',4);path('M30-24C46-10 60-12 62-2C48 4 36 2 26-8C24 0 14 4 6 0C10-14 18-22 30-24Z','#e0521f');path('M-50-62C-40-92 6-100 34-78C60-56 54-22 28-10C20-14 16-20 18-26C30-34 30-50 16-56C0-62-16-46-34-46C-44-46-54-52-50-62Z','#ff8552');path('M-6-91C-8-78-6-68 0-60M16-88C10-76 10-66 14-58M36-76C28-70 22-62 22-54M49-54C40-52 32-48 28-44M48-30C40-32 32-34 26-34',null,'#e0521f',4);path('M-50-62C-46-76-34-84-20-88C-26-76-24-62-16-52C-28-46-54-46-50-62Z','#ff9c70');el(-35,-66,5,6,'#2a1210');el(-37,-68,1.800,2,'#fff')},
+ crab(){path('M-34-26L-54-18L-58-2M-28-16L-42-6L-42 2M34-26L54-18L58-2M28-16L42-6L42 2',null,'#a81f22',6);path('M-34-40C-48-44-52-54-50-62M34-40C48-44 52-54 50-62',null,'#c92a2a',9);for(const d of[-1,1])path(`M${50*d}-56C${28*d}-62 ${30*d}-88 ${46*d}-92L${47*d}-76L${58*d}-90C${70*d}-80 ${66*d}-58 ${50*d}-56Z`,'#e23b35');path('M-14-52v-18M14-52v-18',null,'#c92a2a',6);el(0,-32,42,27,'#b52226');el(0,-35,40,24,'#e8453c');el(-14,-74,9,9,'#fff');el(14,-74,9,9,'#fff');el(-13,-73,4.500,5,'#2a1012');el(15,-73,4.500,5,'#2a1012');path('M-12-30Q0-18 12-30',null,'#8a1518',4.500);el(-24,-34,5,3.500,'#ff8a7c');el(24,-34,5,3.500,'#ff8a7c')},
+ sheep(){for(const x of[-16,0,24,38])rr(x-5,-20,10,20,3,'#3d3440');for(const[x,y,q]of[[-14,-30,19],[8,-24,19],[32,-28,20],[46,-44,17],[36,-62,19],[14,-70,20],[-8,-62,19]])el(x,y,q,q,'#ddd3c4');for(const[x,y,q]of[[-14,-34,18],[8,-29,18],[30,-33,19],[44,-48,16],[34,-64,18],[12,-72,19],[-8,-62,18],[14,-48,26]])el(x,y,q,q,'#fff8ec');el(-48,-68,12,6,'#3d3440',-.3);el(-10,-68,12,6,'#3d3440',.3);el(-29,-60,18,24,'#54485a');for(const[x,y,q]of[[-40,-82,10],[-28,-88,12],[-16,-82,10]])el(x,y,q,q,'#fff8ec');el(-37,-64,5,6,'#fff');el(-21,-64,5,6,'#fff');el(-37,-63,3,4,'#1a1420');el(-21,-63,3,4,'#1a1420');path('M-35-46Q-29-41-23-46',null,'#1a1420',3)},
+ goose(){path('M2-10v10M20-10v10M-8 0h14M10 0h14',null,'#f0781e',5);path('M58-52C62-26 44-10 12-10C-18-10-30-26-24-44C-22-60-34-70-34-88C-34-104-8-106-8-88C-8-72-6-60 6-54C24-46 44-46 58-52Z','#cfd9e4');path('M58-54C60-30 42-15 12-15C-16-15-27-28-21-46C-19-62-32-70-32-89C-32-103-11-104-11-89C-11-73-6-60 6-55C24-48 44-48 58-54Z','#fff');path('M-30-94C-46-96-58-88-54-82C-46-78-38-80-30-82Z','#f0781e');el(-31,-97,6,6,'#f0781e');el(-21,-92,3.500,4.500,'#1a2030');path('M4-42C20-50 42-44 48-34C34-20 10-22 4-42Z','#cfd9e4');path('M18-34q10 5 20 0',null,'#a9b8c8',3)},
+ squid(){for(const[x,c]of[[-24,-12],[-12,-5],[0,1],[12,7],[24,14]])path(`M${x}-36C${x+c}-22 ${x-c*.6}-14 ${x+c} -3`,null,'#c95f9c',8);path('M-24-80C-54-84-52-58-26-60ZM24-80C54-84 52-58 26-60Z','#c95f9c');path('M0-116C22-104 32-74 28-44C22-30-22-30-28-44C-32-74-22-104 0-116Z','#e88abb');path('M0-116C22-104 32-74 28-44C24-34 12-32 4-32C20-54 18-92 0-116Z','#d673a9');el(-11,-52,8,9,'#fff');el(11,-52,8,9,'#fff');el(-10,-51,4.500,5.500,'#2a1024');el(12,-51,4.500,5.500,'#2a1024');path('M-5-40q5 5 10 0',null,'#8a3565',3);el(-10,-84,4,5,'#f7b8d6');el(-4,-70,3,3.500,'#f7b8d6')},
  apple(){path('M0-78C-20-92-50-80-48-46C-46-14-22 2 0-4C22 2 46-14 48-46C50-80 20-92 0-78Z','#d92b2b');path('M0-78C20-92 50-80 48-46C46-14 22 2 0-4C30-20 32-60 0-78Z','#b01c26');el(-24,-60,8,13,'#ff8b7a',.4);path('M0-76C0-90 4-98 10-104',null,'#6b3f1d',6);path('M6-92C16-110 36-108 42-102C34-88 16-86 6-92Z','#4c9a3a')},
  banana(){path('M-50-70C-48-20-6 6 46-14C54-18 54-28 46-30C12-24-22-40-34-78C-38-86-50-82-50-70Z','#ffd23c');path('M-50-70C-48-20-6 6 46-14C10-6-32-26-42-80C-48-80-50-76-50-70Z','#e8ab1c');path('M-50-72L-44-94L-36-92L-34-78Z','#7a5a1c');el(49,-22,6,8,'#5a4216')},
  milk(){path('M-30-74L-18-98L18-98L30-74Z','#dfeaf2');rr(-30,-76,60,76,4,'#fff');rr(12,-76,18,76,3,'#cfdfea');rr(-30,-54,60,32,0,'#2f7fc4');rr(12,-54,18,32,0,'#2468a4');rr(-18,-108,36,12,3,'#f2671f');path('M-14-38C-20-52 2-52-4-38C-2-28-16-28-14-38Z','#fff')},
@@ -344,14 +379,15 @@ function draw(){
  if(it){
   if(it.phase==='hop'){target=it.landed?p:p+1;
    if(!it.landed){const u=it.t/HOP,a=px(p),b=px(p+1);fx=a+(b-a)*u;fy=py(p)+(py(p+1)-py(p))*u-4*70*u*(1-u);o.air=true;o.open=1;o.squash=-.1}
-   else{const u=it.t-HOP;o.squash=.22*Math.exp(-u*5)*Math.cos(u*16);o.happy=true;if(u<.2)o.open=1}}
+   else{const u=it.t-HOP;o.squash=.22*Math.exp(-u*5)*Math.cos(u*16);o.happy=true;if(u<.2&&cat().eats)o.open=1}}
   else if(it.phase==='fall'){const u=it.t/FALL,d=Math.sin(Math.min(1,u)*Math.PI);fy+=d*190;o.dizzy=true}
   else{o.look=px(p+1)>fx?1:-1;if(it.phase==='turn'){fy+=(1-it.left)*20;if(run.mode==='mic')o.open=.35+Math.sin(run.t*8)*.25}}
-  // food waits on the next pad and is swallowed on landing
-  const w=it.e.w,X=px(target),Y=py(target)+(it.phase==='hop'?0:Math.sin(run.t*1.5+target)*2),eat=it.landed?Math.min(1,(it.t-HOP)/.22):0;
+  // the word waits on the next pad: food is swallowed on landing, animals leap out of the way
+  const w=it.e.w,X=px(target),Y=py(target)+(it.phase==='hop'?0:Math.sin(run.t*1.5+target)*2),away=!cat().eats,eat=it.landed&&!away?Math.min(1,(it.t-HOP)/.22):0;
   const label=()=>{const lw=n=>g.measureText(n).width,put=(t,y,s,c)=>{g.font=`900 ${s}px Grandstander,ui-rounded,system-ui,sans-serif`;const x=Math.max(OX+14+lw(t)/2,Math.min(OX+376-lw(t)/2,X));g.textAlign='center';g.lineJoin='round';g.strokeStyle='#064f4f';g.lineWidth=7;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)};
    const show=it.e.show||set.jyut&&(!it.e.recall||it.phase==='hop');put(w.en,Y-(show?146:120),33,'#fff');if(show)put(plain(w),Y-116,24,'#ffe066')};
-  if(eat<1&&!it.landed){g.save();g.translate(X,Y);g.scale(.98,.98);ART[w.art]();g.restore();label()}
+  if(eat<1&&!it.landed){const u=away&&it.phase==='hop'?Math.max(0,it.t-HOP*.35):0,dir=X>OX+195?1:-1;g.save();g.translate(X+dir*u*330,Y-u*430+u*u*560);g.rotate(dir*u*1.6);g.scale(.98,.98);ART[w.art]();g.restore();if(!u)label()}
+  if(away&&it.landed&&it.t<HOP+.7){const u=it.t-HOP*.35,dir=X>OX+195?1:-1;g.save();g.translate(X+dir*u*330,Y-u*430+u*u*560);g.rotate(dir*u*1.6);g.scale(.98,.98);ART[w.art]();g.restore()}
   if(it.phase==='fall'){g.save();g.beginPath();g.rect(0,0,VW,py(p)+24);g.clip()}
   frog(fx,fy,.56,o);
   if(it.phase==='fall'){g.restore();const u=it.t;for(let i=0;i<9;i++){const a=(i-4)*.24,t=Math.max(0,u-.12),r=t*210;if(t<.75)el(fx+Math.sin(a)*r,py(p)-Math.cos(a)*r+t*t*330,8-t*6,9-t*6,'#b8f0e8')}for(const k of[0,.25])if(u>k)path(`M${fx-50-u*40} ${py(p)+22}q${50+u*40}-16 ${100+u*80} 0`,null,'#7fd6c4',4)}
@@ -369,14 +405,15 @@ function paint(fn,on){
  else x.drawImage(flat('#d5dae4'),0,0);
  g=old;return out.toDataURL();
 }
-const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:240);g.scale(1.9,1.9);ART[w.art]()},on);
+const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(w.art==='cow'?149:140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:240);g.scale(1.9,1.9);ART[w.art]()},on);
 $('logo').src=paint(()=>frog(140,268,.82,{}),true);
 
 /* ---------- Sticker book ---------- */
 function drawBook(){
- $('got').textContent=deck.filter(has).length+' of '+deck.length;
+ $('cats').innerHTML=CATS.map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===set.cat}">${c.name} <small>${DECKS[c.id].filter(has).length} of ${DECKS[c.id].length}</small></button>`).join('');
  $('grid').innerHTML=deck.map((w,i)=>`<li><button data-i="${i}" aria-label="${w.en}, ${has(w)?'sticker collected':rec(w).stars+' of '+NEED}"><img alt="" src="${pic(w,has(w))}">${has(w)?`<span>${w.en}</span>`:`<div class="dots">${dots(rec(w).stars)}</div>`}</button></li>`).join('');
 }
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();disarm();set.cat=b.dataset.c;deck=DECKS[set.cat];save('frog-set2',set);drawBook();$('cats').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
 let open=null;
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=open=deck[b.dataset.i],s=$('detail'),n=rec(w).stars;
  s.querySelector('img').src=pic(w,has(w));s.querySelector('h2').textContent=w.en;s.querySelector('.say').textContent=set.jyut?plain(w):'';s.querySelector('.dots').innerHTML=dots(n);
@@ -386,7 +423,7 @@ document.querySelector('[data-close]').onclick=()=>{hush();$('detail').hidden=tr
 function choose(k,v){set[k]=v;save('frog-set2',set);for(const b of document.querySelectorAll(`[data-set=${k}] button`))b.setAttribute('aria-pressed',b.dataset.v===v);if(k==='lang'){mic.swaps=0;pickVoice();drawBook()}}
 for(const s of document.querySelectorAll('[data-set]'))s.onclick=e=>{const b=e.target.closest('button');if(b){hush();disarm();choose(s.dataset.set,b.dataset.v)}};
 let armed=false;const disarm=()=>{armed=false;$('reset').textContent='Empty this sticker book'};
-$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again to erase all ${lang().name} stickers`;setTimeout(disarm,4000);return}book[set.lang]={};save('frog-book',book);disarm();drawBook()};
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again to erase your ${lang().name} ${cat().name.toLowerCase()} stickers`;setTimeout(disarm,4000);return}for(const w of deck)delete book[set.lang][w.en];save('frog-book',book);disarm();drawBook()};
 
 /* ---------- Controls ---------- */
 $('goMic').onclick=()=>{ // ask for the mic inside the tap, then climb
@@ -414,6 +451,6 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  if(!$('play').hidden){if(run.on)update(dt);draw();const it=run.item,left=it&&/turn|tap|listen/.test(it.phase)?it.left*100:0;$('time').style.visibility=left>1?'':'hidden';$('time').setAttribute('stroke-dasharray',`${Math.max(0,left)} 100`);$('mic').classList.toggle('on',!!it&&(it.phase==='turn'||it.phase==='tap'))}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__frog={run,book,deck,matches,plan,set};
+window.__frog={run,book,ALL,DECKS,matches,plan,set,ART};
 }
 </script></body></html>
