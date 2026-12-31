@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 @main
-struct FatFrogApp: App {
+struct ChineseFroggerApp: App {
     var body: some Scene {
         WindowGroup {
             GameView().ignoresSafeArea().statusBarHidden()

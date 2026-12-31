@@ -35,9 +35,9 @@ It plays every category in both languages against a stand-in speech engine, incl
 
 To put it on your own iPhone for free you need a Mac with Xcode 16 or newer, and iOS 17 or newer on the phone:
 
-1. Open `ios/FatFrog.xcodeproj`.
+1. Open `ios/ChineseFrogger.xcodeproj`.
 2. In Xcode's settings, add your Apple Account.
-3. Select the FatFrog target, open **Signing & Capabilities** and choose your name as the team. If the bundle identifier is taken, change it to something unique.
+3. Select the ChineseFrogger target, open **Signing & Capabilities** and choose your name as the team. If the bundle identifier is taken, change it to something unique.
 4. Plug in the phone, pick it at the top of the window and press Run. The phone may ask you to turn on Developer Mode and to trust your account.
 
 Installed this way, the app stops opening after 7 days until you press Run again.
