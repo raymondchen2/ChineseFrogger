@@ -20,7 +20,7 @@ There is nothing to install or build. In this folder run `python3 -m http.server
 2. Add a drawing with the same name to `ART`. Each one sits on y=0 and is about 100 wide.
 3. Every character must be in `jyut.js` or `pinyin.js`, or the word can never be marked right. The test catches this.
 
-A new category also needs an entry in `CATS`.
+A new category also needs an entry in `CATS`. Set `close: true` when its words sound alike or contain each other, as days and months do.
 
 ## Test
 

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Yu Can</title>
-<meta name="claude:search" content="A phone-first speaking game for learning food, animal and action words in Cantonese or Mandarin. A fat carp leaps up a waterfall from pool to pool; each leap needs the word said out loud before the rock slips. At the top he clears the Dragon Gate and becomes a dragon. Saying a word five times from memory adds its sticker to a sticker book on the teal home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
+<meta name="claude:search" content="A phone-first speaking game for learning food, animal, action, day and month words in Cantonese or Mandarin. A fat carp leaps up a waterfall from pool to pool; each leap needs the word said out loud before the rock slips. At the top he clears the Dragon Gate and becomes a dragon. Saying a word five times from memory adds its sticker to a sticker book on the teal home screen. Also known as a voice-controlled language game or pronunciation trainer for kids.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Help a fat carp leap up the waterfall by saying foods, animals and actions out loud in Cantonese or Mandarin.">
+<meta name="description" content="Help a fat carp leap up the waterfall by saying foods, animals, actions, days and months out loud in Cantonese or Mandarin.">
 <meta property="og:title" content="Yu Can: speak Cantonese and Mandarin">
 <meta property="og:description" content="Say the word, leap the waterfall, become a dragon. Works on phones and computers.">
 <meta name="theme-color" content="#0c7c88">
@@ -30,12 +30,12 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 #home{position:fixed;inset:0;overflow-y:auto;background:radial-gradient(circle at 20px 70px,#1b9aa3 120px,#0000 121px),radial-gradient(circle at 96% 92%,#0a6470 170px,#0000 171px),var(--blue)}
 #home>div{max-width:430px;min-height:100%;margin:auto;padding:max(8px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;gap:8px}
 #top{display:flex;justify-content:space-between;align-items:center;color:#fff;height:92px;margin-bottom:-10px;padding:0 6px}
-#top h1{font-size:clamp(42px,14vw,54px);line-height:1;font-weight:900}#top img{height:112px;margin-right:-4px}
+#top h1{display:flex;align-items:center;gap:10px;font-size:clamp(36px,12vw,48px);line-height:1;font-weight:900;white-space:nowrap}#top small{width:min-content;white-space:normal;font-size:.46em;line-height:1.02;color:#ffe08a}#top img{height:clamp(80px,25vw,104px);margin-right:-6px}
 #book{position:relative;background:var(--paper);border-radius:28px;box-shadow:0 8px 0 var(--deep);padding:14px 10px 10px;margin-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#cats{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
-#cats button{flex:1 0 84px;min-height:54px;border-radius:18px;padding:5px 4px 3px;background:#dff1f2;display:grid;place-content:center;justify-items:center;line-height:1.1;font-size:19px;font-weight:900}
-#cats small{font-size:14px;font-weight:700}#cats button[aria-pressed=true]{background:var(--yellow)}
+#cats{display:flex;gap:4px;overflow-x:auto;margin-bottom:8px}
+#cats button{flex:1 0 auto;min-height:54px;border-radius:16px;padding:5px 5px 3px;background:#dff1f2;display:grid;place-content:center;justify-items:center;line-height:1.1;font-size:17px;font-weight:900}
+#cats small{font-size:13px;font-weight:700}@media(max-width:385px){#cats{gap:3px}#cats button{padding-inline:4px;font-size:15.5px}#cats small{font-size:12px}}#cats button[aria-pressed=true]{background:var(--yellow)}
 #cats button:focus-visible{outline-color:var(--ink);outline-offset:-3px;box-shadow:none}
 #grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;min-height:276px}#grid li{width:25%}
 #grid button{width:100%;background:none;display:grid;justify-items:center;align-content:start;height:92px;border-radius:14px}
@@ -88,7 +88,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 #gains{display:grid;gap:6px}#gains li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left}#gains img{width:44px;height:44px}#gains .dots i{width:13px;height:13px}
 </style></head><body>
 <main id="home"><div>
-<div id="top"><h1>Yu Can</h1><img id="logo" alt=""></div>
+<div id="top"><h1>Yu Can <small>Speak Chinese</small></h1><img id="logo" alt=""></div>
 <section id="book"><h2 class="sr">My stickers</h2><div id="cats" role="group" aria-label="Category"></div><ul id="grid"></ul></section>
 <div class="seg full" data-set="lang" role="group" aria-label="Language"><button data-v="yue">Cantonese</button><button data-v="cmn">Mandarin</button></div>
 <div class="row"><span>Show or hide pronunciation</span><div class="seg two" data-set="jyut" role="group" aria-label="Show or hide pronunciation"><button data-v="1">Show</button><button data-v="">Hide</button></div></div>
@@ -100,7 +100,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button id="micTest" class="link">Check my mic</button>
 <button id="reset" class="link">Empty this sticker book</button>
 <button id="privacyGo" class="link">Privacy</button>
-<p style="color:#fff;font-size:14px;text-align:center">Version 13</p>
+<p style="color:#fff;font-size:14px;text-align:center">Version 14</p>
 </div></main>
 
 <main id="play" hidden><canvas id="c" aria-hidden="true"></canvas>
@@ -171,9 +171,31 @@ actions:[
  word('Study','study','讀書','duk6 syu1','学习','xue2 xi2','xué xí',{yue:['wan1 syu1'],cmn:['du2 shu1','nian4 shu1']}),
  word('Drive','drive','揸車','zaa1 ce1','开车','kai1 che1','kāi chē',{yue:['hoi1 ce1']}),
  word('Fly','fly','飛','fei1','飞','fei1','fēi'),
- word('Fight','fight','打交','daa2 gaau1','打架','da3 jia4','dǎ jià',{yue:['daa2 gaa3']})]};
+ word('Fight','fight','打交','daa2 gaau1','打架','da3 jia4','dǎ jià',{yue:['daa2 gaa3']})],
+days:[
+ word('Monday','mon','禮拜一','lai5 baai3 jat1','星期一','xing1 qi1/qi2 yi1','xīng qī yī',{yue:['sing1 kei4 jat1'],cmn:['li3 bai4 yi1','zhou1 yi1']}),
+ word('Tuesday','tue','禮拜二','lai5 baai3 ji6','星期二','xing1 qi1/qi2 er4','xīng qī èr',{yue:['sing1 kei4 ji6'],cmn:['li3 bai4 er4','zhou1 er4']}),
+ word('Wednesday','wed','禮拜三','lai5 baai3 saam1','星期三','xing1 qi1/qi2 san1','xīng qī sān',{yue:['sing1 kei4 saam1'],cmn:['li3 bai4 san1','zhou1 san1']}),
+ word('Thursday','thu','禮拜四','lai5 baai3 sei3','星期四','xing1 qi1/qi2 si4','xīng qī sì',{yue:['sing1 kei4 sei3'],cmn:['li3 bai4 si4','zhou1 si4']}),
+ word('Friday','fri','禮拜五','lai5 baai3 ng5','星期五','xing1 qi1/qi2 wu3','xīng qī wǔ',{yue:['sing1 kei4 ng5'],cmn:['li3 bai4 wu3','zhou1 wu3']}),
+ word('Saturday','sat','禮拜六','lai5 baai3 luk6','星期六','xing1 qi1/qi2 liu4','xīng qī liù',{yue:['sing1 kei4 luk6'],cmn:['li3 bai4 liu4','zhou1 liu4']}),
+ word('Sunday','sun','禮拜日','lai5 baai3 jat6','星期天','xing1 qi1/qi2 tian1','xīng qī tiān',{yue:['sing1 kei4 jat6'],cmn:['li3 bai4 tian1','zhou1 tian1','xing1 qi1/qi2 ri4','li3 bai4 ri4','zhou1 ri4']})],
+months:[
+ word('January','jan','一月','jat1 jyut6','一月','yi1 yue4','yī yuè'),
+ word('February','feb','二月','ji6 jyut6','二月','er4 yue4','èr yuè'),
+ word('March','mar','三月','saam1 jyut6','三月','san1 yue4','sān yuè'),
+ word('April','apr','四月','sei3 jyut6','四月','si4 yue4','sì yuè'),
+ word('May','may','五月','ng5 jyut6','五月','wu3 yue4','wǔ yuè'),
+ word('June','jun','六月','luk6 jyut6','六月','liu4 yue4','liù yuè'),
+ word('July','jul','七月','cat1 jyut6','七月','qi1 yue4','qī yuè'),
+ word('August','aug','八月','baat3 jyut6','八月','ba1 yue4','bā yuè'),
+ word('September','sep','九月','gau2 jyut6','九月','jiu3 yue4','jiǔ yuè'),
+ word('October','oct','十月','sap6 jyut6','十月','shi2 yue4','shí yuè'),
+ word('November','nov','十一月','sap6 jat1 jyut6','十一月','shi2 yi1 yue4','shí yī yuè'),
+ word('December','dec','十二月','sap6 ji6 jyut6','十二月','shi2 er4 yue4','shí èr yuè')]};
 // The categories on the home screen, in order. eats: the carp swallows it on landing; otherwise it leaps away.
-const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false},{id:'actions',name:'Actions',eats:false}];
+// close: the words sound alike or contain each other, so an answer that names a different one is wrong.
+const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false},{id:'actions',name:'Actions',eats:false},{id:'days',name:'Days',eats:false,close:true},{id:'months',name:'Months',eats:false,close:true}];
 const ALL=Object.values(DECKS).flat();
 let deck=DECKS.food;const $=i=>document.getElementById(i);
 
@@ -200,7 +222,18 @@ const plain=w=>w[set.lang].show||w[set.lang].sy.split(' ').map(s=>s.split('/')[0
 /* ---------- Pronunciation matching ---------- */
 // Counting words and endings people naturally add, as in "one duck" or "little pig".
 const EXTRA=/[一隻只條条頭头個个仔啊呀小大老]/g;
+// Speech engines often write numbers as digits: 11月 is 十一月.
+const han=t=>t.replace(/\d+/g,n=>n>99?n:(n>19?'一二三四五六七八九'[(n/10|0)-1]:'')+(n>9?'十':'')+(n%10?'一二三四五六七八九'[n%10-1]:''));
+// Every guess the speech engine offers counts, best first. Among close words, the first guess that clearly names one decides:
+// "November" contains "January", and in Cantonese only the tone separates Monday from Sunday.
+function correct(guesses,w,strict){
+ if(!cat().close)return guesses.some(x=>matches(x,w,strict));
+ const len=v=>v[set.lang].sy.split(' ').length;
+ for(const x of guesses){const named=deck.filter(v=>matches(x,v,true)).sort((a,b)=>len(b)-len(a))[0];if(named)return named===w}
+ return !strict&&guesses.some(x=>matches(x,w,false));
+}
 function matches(text,w,strict){
+ text=han(text);
  const {read,fold}=lang(),L=w[set.lang],same=(a,b)=>strict?a===b:fold(a)===fold(b);
  return[L.sy,...L.also].some(sy=>{
   const t=sy.split(' ').map(s=>s.split('/')),h=[...(t.length<2?text.replace(EXTRA,''):text)].filter(c=>read[c]);
@@ -211,7 +244,7 @@ function matches(text,w,strict){
   return false;
  });
 }
-const sounds=t=>[...t].map(c=>lang().first[c]).filter(Boolean).slice(-5).map(s=>set.jyut?s:s.replace(/\d/,'')).join(' ');
+const sounds=t=>[...han(t)].map(c=>lang().first[c]).filter(Boolean).slice(-5).map(s=>set.jyut?s:s.replace(/\d/,'')).join(' ');
 
 /* ---------- Settings and sticker book (kept on this device, one book per language) ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return d}};
@@ -336,7 +369,7 @@ function turn(){
 }
 function heard(a,fin){
  const it=run.item;if(!it||it.phase!=='turn')return;
- if(a.some(x=>matches(x,it.e.w,set.tones==='strict')))return right(true);
+ if(correct(a,it.e.w,set.tones==='strict'))return right(true);
  if(fin){it.miss++;it.left=Math.max(it.left,.45);const s=it.heard=sounds(a[0]||'')||(a[0]||'').trim();status(s?`I heard “${s}”. Try again`:'Didn’t catch that. Try again');$('override').hidden=false}
 }
 function right(checked){
@@ -437,6 +470,34 @@ const ART={
  pine(){for(const a of[-.9,-.45,0,.45,.9]){g.save();g.translate(0,-72);g.rotate(a);path('M-9 0C-12-22-4-40 0-48C4-40 12-22 9 0Z',a>0?'#2d7a34':'#46a045');g.restore()}el(0,-40,36,41,'#f3b124');g.save();g.beginPath();g.ellipse(0,-40,36,41,0,0,7);g.clip();el(30,-26,30,50,'#d18a14');for(let i=-5;i<6;i++){path(`M${i*17-50}-90L${i*17+50} 10M${i*17+50}-90L${i*17-50} 10`,null,'#9a5f0c',2.5)}g.restore()},
  bun(){path('M-54-8C-62-50-30-78 0-78C30-78 62-50 54-8C36 4-36 4-54-8Z','#fffaf0');path('M54-8C62-50 30-78 0-78C32-62 42-34 30-1Z','#e6d8c3');path('M-24-66C-10-46 10-46 24-66C14-82-14-82-24-66Z','#a8321f');path('M-24-66C-12-60-8-50-2-44M24-66C12-58 10-50 6-44',null,'#e6d8c3',4);el(-6,-66,8,4,'#d9573a');rr(-46,-4,92,5,2,'#d9c49a')},
  berry(){path('M0 0C-26-14-48-44-40-66C-32-82-12-78 0-74C12-78 32-82 40-66C48-44 26-14 0 0Z','#e5304a');path('M0 0C26-14 48-44 40-66C34-78 22-79 14-77C30-50 18-20 0 0Z','#b91d3a');for(const[x,y]of[[-22,-56],[0,-58],[22,-56],[-12,-40],[12,-40],[0,-22]])el(x,y,2.5,4,'#ffd98a');path('M0-72C-14-60-28-66-36-74C-24-80-14-84-4-80L-2-94L6-94L6-80C16-84 28-80 36-74C28-66 14-60 0-72Z','#4c9a3a')}};
+// Calendar pages for days and months. Still to be earned, a page is plain grey with its name cut out, since all pages share one shape.
+let blank=false;
+const word3=(t,x,y,s,c)=>{g.save();g.textAlign='center';g.font=`900 ${s}px Grandstander,ui-rounded,system-ui,sans-serif`;if(blank)g.globalCompositeOperation='destination-out';g.fillStyle=c;g.fillText(t,x,y);g.restore()};
+function page(name,c,d,inside){
+ rr(-48,-94,96,94,15,d);rr(-48,-96,96,92,15,'#fffdf5');
+ if(!blank){g.save();g.beginPath();g.roundRect(-48,-96,96,92,15);g.clip();g.fillStyle=c;g.fillRect(-48,-96,96,34);g.restore()}
+ for(const x of[-24,24])rr(x-4,-106,8,20,4,'#0b3a44');
+ if(blank)return word3(name,0,-36,43,'#000');
+ inside();
+}
+const DAYS=[['Mon','#2a6df4','#1c4fc0'],['Tue','#f2502b','#b5300f'],['Wed','#2f9a55','#1f6b3a'],['Thu','#8a5bd6','#5b3fa4'],['Fri','#e0408a','#a3255f'],['Sat','#f08a1c','#b35f0c'],['Sun','#e2323f','#a81f2a']];
+DAYS.forEach(([n,c,d],i)=>ART[n.toLowerCase()]=()=>page(n,c,d,()=>{word3(n,0,-28,39,d);for(let k=0;k<7;k++)el(-36+k*12,-14,k===i?5.500:3.500,k===i?5.500:3.500,k===i?c:'#c9d3d6')}));
+const petals=(x,y,r,n,c)=>{for(let i=0;i<n;i++)el(x+Math.cos(i*6.283/n)*r,y+Math.sin(i*6.283/n)*r,r*.72,r*.72,c)};
+// What each month is pictured with, drawn in the lower part of its page: x -40 to 40, y -58 to -6.
+const MONTHS={
+ Jan:['#4aa3e0','#2468a4',()=>{el(0,-18,17,13,'#dbeaf5');el(0,-38,12,11,'#dbeaf5');rr(-10,-57,20,10,2,'#1b2a44');rr(-15,-49,30,4,2,'#1b2a44');el(-4,-40,1.800,2.200,'#1b2a44');el(4,-40,1.800,2.200,'#1b2a44');path('M0-37L10-34L0-33Z','#f2801e');path('M-10-28Q0-23 10-28M8-27L11-17',null,'#e2323f',5);for(const[x,y]of[[-32,-48],[31,-40],[-30,-20],[32,-16]])el(x,y,3,3,'#9fd0ee')}],
+ Feb:['#d8322a','#971b18',()=>{path('M0-61V-54M0-14V-5',null,'#e39a1a',3);el(0,-34,24,18,'#e2323f');path('M0-52C-16-46-16-22 0-16M0-52C16-46 16-22 0-16',null,'#a81f2a',3);rr(-10,-55,20,6,2,'#ffc53a');rr(-10,-19,20,6,2,'#ffc53a')}],
+ Mar:['#5fae3a','#3a7a20',()=>{path('M0-10C0-26-1-34 0-40',null,'#3a7a20',5);path('M0-34C-6-54-26-56-34-50C-30-36-14-30 0-34Z','#6cc24a');path('M0-38C4-58 24-60 34-54C30-40 14-34 0-38Z','#4c9a3a');path('M-26-6C-22-18 22-18 26-6Z','#8a5a2a')}],
+ Apr:['#5b7cf0','#3a52b8',()=>{path('M-30-32C-28-64 28-64 30-32C24-38 16-38 10-32C5-38-5-38-10-32C-16-38-24-38-30-32Z','#ff8f3a');path('M-10-32C-10-46-4-54 0-56C4-54 10-46 10-32C5-38-5-38-10-32Z','#ffc53a');path('M0-36V-14q0 7 7 6',null,'#3a2f33',3.500);for(const[x,y]of[[-30,-20],[-18,-12],[20,-20],[32,-12]])path(`M${x} ${y}l-3 7`,null,'#5b9cf0',3.500)}],
+ May:['#e86aa6','#a83a72',()=>{path('M0-26V-6M0-10C8-20 16-18 20-16C16-8 8-6 0-9',null,'#3a8a3a',4);petals(0,-38,12,6,'#f590c0');el(0,-38,8,8,'#ffc53a')}],
+ Jun:['#f5a81c','#b8740a',()=>{for(let i=0;i<10;i++){const a=i*.6283;path(`M${Math.cos(a)*21} ${-33+Math.sin(a)*21}L${Math.cos(a)*27} ${-33+Math.sin(a)*27}`,null,'#f08a1c',5)}el(0,-33,16,16,'#ffc53a');el(-5,-35,1.800,2.400,'#7a4a0a');el(5,-35,1.800,2.400,'#7a4a0a');path('M-6-29q6 6 12 0',null,'#7a4a0a',2.500)}],
+ Jul:['#22a6b0','#0c7078',()=>{path('M-13-34H13L0-5Z','#e0a050');path('M-7-32L4-14M7-32L-4-14',null,'#b5762c',2);el(-8,-40,11,11,'#ff9fc0');el(8,-40,11,11,'#fff0c4');el(0,-50,11,10,'#9a5a34')}],
+ Aug:['#f0653a','#b03c18',()=>{g.save();g.translate(0,-3);g.scale(.62,.62);g.translate(0,-10);ART.melon();g.restore()}],
+ Sep:['#7a5bd0','#4c3596',()=>{petals(0,-32,16,8,'#b8701e');el(0,-32,21,21,'#d99034');el(0,-32,15,15,'#eab25a');g.save();g.textAlign='center';g.font='900 21px "PingFang HK","Noto Sans CJK TC",sans-serif';g.fillStyle='#8f4f10';g.fillText('月',0,-24.500);g.restore()}],
+ Oct:['#ef7d1a','#ad4f08',()=>{path('M0-46C0-54 4-58 8-59',null,'#3a7a20',5);el(-13,-29,14,18,'#e56a10');el(13,-29,14,18,'#e56a10');el(0,-29,14,20,'#ff8f2e');path('M-13-32L-8-38L-4-32ZM4-32L8-38L13-32Z','#5a2606');path('M-13-24Q0-10 13-24Q0-18-13-24Z','#5a2606')}],
+ Nov:['#b5622a','#7a3c12',()=>{path('M0-60L7-48L18-52L16-40L28-34L17-28L19-19L4-22L0-20L-4-22L-19-19L-17-28L-28-34L-16-40L-18-52L-7-48Z','#e0521f');path('M0-50V-6M0-30L14-38M0-30L-14-38',null,'#9c2f0c',3)}],
+ Dec:['#1f8a52','#10593a',()=>{rr(-5,-14,10,9,1,'#7a4520');path('M0-46L24-12H-24Z','#1c6b3c');path('M0-59L18-32H-18Z','#2f9a55');el(-8,-20,3,3,'#e2323f');el(8,-24,3,3,'#ffc53a');el(-3,-37,3,3,'#ffc53a');el(5,-42,2.500,2.500,'#e2323f');petals(0,-59,3,5,'#ffc53a')}]};
+for(const n in MONTHS){const[c,d,f]=MONTHS[n];ART[n.toLowerCase()]=()=>page(n,c,d,()=>{word3(n,0,-70,27,'#fff');f()})}
 // A rock with a pool in it, jutting out of the waterfall.
 function pool(x,y,s,far){
  g.save();g.translate(x,y);g.scale(s,s);path('M-92 4C-104 40-60 62-40 54C-18 74 28 72 44 54C74 60 104 36 90 4Z',far?'#7e97ac':'#4b5a72');path('M-60 30L-36 48M10 34L30 52M60 24L50 42',null,far?'#6b8499':'#36425a',7);
@@ -502,14 +563,16 @@ function draw(){
 // Stickers are painted once from the same art: white outline, or a flat grey shape while still to be earned.
 const pics={};
 function paint(fn,on){
- const c=document.createElement('canvas');c.width=c.height=280;const old=g;g=c.getContext('2d');fn();
+ const c=document.createElement('canvas');c.width=c.height=280;const old=g;g=c.getContext('2d');blank=!on;fn();blank=false;
  const flat=(col)=>{const f=document.createElement('canvas');f.width=f.height=280;const x=f.getContext('2d');x.drawImage(c,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,280,280);return f};
  const out=document.createElement('canvas');out.width=out.height=280;const x=out.getContext('2d');
  if(on){const e=flat('#c3cde2'),w=flat('#ffffff');for(let a=0;a<24;a++)x.drawImage(e,Math.cos(a*.262)*13,Math.sin(a*.262)*13+3);for(let a=0;a<24;a++)x.drawImage(w,Math.cos(a*.262)*11,Math.sin(a*.262)*11);x.drawImage(c,0,0)}
- else x.drawImage(flat('#d5dae4'),0,0);
+ else x.drawImage(flat(cat().close?'#8b98ae':'#d5dae4'),0,0);
  g=old;return out.toDataURL();
 }
-const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(w.art==='cow'?149:w.art==='run'?148:140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:240);g.scale(1.9,1.9);ART[w.art]()},on);
+const pic=(w,on)=>pics[w.art+on]??=paint(()=>{g.translate(w.art==='cow'?149:w.art==='run'?148:140,w.art==='banana'?210:/hagow|bun|tart/.test(w.art)?208:w.art==='melon'?198:w.art==='pine'?252:cat().close?242:240);g.scale(1.9,1.9);ART[w.art]()},on);
+// The calendar pages use the game's font, so paint again once it has loaded.
+document.fonts?.load('900 40px Grandstander').then(()=>{for(const k in pics)delete pics[k];if(!$('home').hidden)drawBook()});
 $('logo').src=paint(()=>carp(152,214,.78,{open:1,rot:-.24}),true);
 
 /* ---------- Sticker book ---------- */
@@ -614,6 +677,6 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  if(!$('play').hidden){if(run.on)update(dt);draw();const it=run.item,left=it&&/turn|tap|listen/.test(it.phase)?it.left*100:0;$('time').style.visibility=left>1?'':'hidden';$('time').setAttribute('stroke-dasharray',`${Math.max(0,left)} 100`);$('mic').classList.toggle('tap',it?.phase==='tap');$('mic').classList.toggle('on',!!it&&(it.phase==='turn'||it.phase==='tap'))}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__yucan={mic,diary,run,book,ALL,DECKS,matches,plan,set,ART};
+window.__yucan={mic,diary,run,book,ALL,DECKS,matches,correct,plan,set,ART};
 }
 </script></body></html>

@@ -36,11 +36,21 @@ with sync_playwright() as p:
     return False
   for nm,ua,cfg in(('safari',SAF,{'apple':True}),('chrome',CH,{})):
    for lang in('yue','cmn'):
-    for cat in('food','animals','actions'):
+    for cat in('food','animals','actions','days','months'):
      c=b.new_context(viewport={'width':390,'height':844},user_agent=ua);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps(cfg)+FAST+"localStorage.setItem('yucan-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/')
      pg.evaluate("SAY=()=>{const i=__yucan.run.item;return i&&i.e.w[__yucan.set.lang].say}");pg.click(f'[data-v={lang}]');pg.click(f'[data-c={cat}]');pg.click('#goMic')
      ok=pump(pg,"!document.getElementById('done').hidden");stars=pg.evaluate(f"Object.values(__yucan.book.{lang}).reduce((a,x)=>a+x.stars,0)");cuts=pg.evaluate('cuts+(CFG.apple?talkedOver:0)');good=ok and stars==10 and not e and (nm=='chrome' or cuts==0);bad+=not good
      print('PASS' if good else 'FAIL',nm,lang,cat,'finished',ok,'dots',stars,'cuts',cuts,e);c.close()
+  # days and months: (language, tab, what the speech engine wrote, word asked for, forgiving answer, must-match answer)
+  c=b.new_context();pg=c.new_page();pg.goto('http://127.0.0.1:8126/')
+  for l,k,said,en,easy,strict in[('yue','days','禮拜一','Monday',1,1),('yue','days','星期一','Monday',1,1),('yue','days','禮拜日','Monday',0,0),('yue','days','禮拜一','Sunday',0,0),('yue','days','星期日','Sunday',1,1),('yue','days','禮拜3','Wednesday',1,1),
+   ('cmn','days','星期天','Sunday',1,1),('cmn','days','周日','Sunday',1,1),('cmn','days','周五','Friday',1,1),('cmn','days','星期四','Friday',0,0),
+   ('yue','months','十一月','January',0,0),('yue','months','11月','November',1,1),('yue','months','1月','January',1,1),('yue','months','12月','February',0,0),('yue','months','10月','October',1,1),('yue','months','二月','December',0,0),
+   ('cmn','months','十月','April',0,0),('cmn','months','四月','October',0,0),('cmn','months','12月','December',1,1),('cmn','months','是月','April',1,0),('cmn','months','使月','April',1,0),('cmn','months','五月份','May',1,1),('cmn','food','1个苹果','Apple',1,1)]:
+   pg.click(f'[data-v={l}]');pg.click(f'[data-c={k}]')
+   got=pg.evaluate("([t,en])=>{const w=__yucan.ALL.find(w=>w.en===en);return[+__yucan.correct([t],w,false),+__yucan.correct([t],w,true)]}",[said,en])
+   if got!=[easy,strict]:bad+=1;print('FAIL match',l,said,en,got)
+  c.close()
   # Safari goes deaf mid-climb: one tap reloads the page and the climb carries on where it was
   c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"SAY=()=>{const i=__yucan.run.item;return i&&i.e.w[__yucan.set.lang].say};localStorage.setItem('yucan-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/');pg.click('#goMic')
   pump(pg,"__yucan.run.pad>=3");pg.evaluate("SAY=()=>null");gone=pump(pg,"!document.getElementById('wake').hidden",4000);at=pg.evaluate("__yucan.run.pad");pg.click('#wakeGo');pg.wait_for_timeout(300);pg.click('#backGo');same=pg.evaluate("__yucan.run.pad")==at;ok=pump(pg,"!document.getElementById('done').hidden");good=gone and same and ok and not e;bad+=not good
