@@ -8,8 +8,11 @@
 <meta property="og:description" content="Say the word, leap the waterfall, become a dragon. Works on phones and computers.">
 <meta name="theme-color" content="#0c7c88">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@700;900&display=swap">
 <style>
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(fonts/grandstander-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Grandstander;font-weight:700;font-display:swap;src:url(fonts/grandstander-latin-ext-700.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Grandstander;font-weight:900;font-display:swap;src:url(fonts/grandstander-latin-900.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Grandstander;font-weight:900;font-display:swap;src:url(fonts/grandstander-latin-ext-900.woff2) format('woff2');unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+02BD-02C5,U+02C7-02D9,U+1E00-1E9F,U+1EF2-1EFF}
 /* Teal water, vermilion carp, gold trim. Vermilion (--pink) is the one action colour. */
 :root{color-scheme:light;--ink:#0b3a44;--blue:#0c7c88;--deep:#07505b;--yellow:#ffc53a;--pink:#f2502b;--plum:#2a0a02;--paper:#fffdf5;--pond:#0c7c88;--pit:#07505b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -96,7 +99,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button class="soft" id="goTap" style="margin-top:8px">Play without the mic</button>
 <button id="micTest" class="link">Check my mic</button>
 <button id="reset" class="link">Empty this sticker book</button>
-<p style="color:#fff;font-size:14px;text-align:center">Version 11</p>
+<button id="privacyGo" class="link">Privacy</button>
+<p style="color:#fff;font-size:14px;text-align:center">Version 12</p>
 </div></main>
 
 <main id="play" hidden><canvas id="c" aria-hidden="true"></canvas>
@@ -112,6 +116,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <ul id="mcSteps"><li data-s="open">The browser can use the mic</li><li data-s="sound">It hears a sound</li><li data-s="words">It understands words</li></ul>
 <p id="mcHeard" role="status"></p><div id="mcLevel" hidden><i></i></div><p class="note" id="mcHelp" hidden></p>
 <button class="big" id="mcGo">Start leaping</button><button class="soft" id="mcRetry">Try again</button><button class="soft" data-report hidden>Copy a report for the maker</button><button class="soft" id="mcBack">Back</button></div></section>
+<section class="sheet" id="privacy" hidden><div style="padding:14px 14px 18px"><iframe title="Privacy policy" style="width:100%;height:min(66vh,560px);border:0;border-radius:18px"></iframe><button class="big" id="privacyNo">Close</button></div></section>
 <section class="sheet" id="award" hidden><div><p style="font-size:26px;font-weight:900">New sticker!</p><img class="pic" alt=""><h2></h2><p class="say"></p><button class="big" id="aNext">Stick it in my book</button></div></section>
 <section class="sheet" id="paused" hidden><div><h2>Paused</h2><p>Your stickers and dots are saved.</p><button class="big" id="resume">Keep leaping</button><button class="soft" id="quit">Back to my stickers</button><button class="soft" data-report>Mic trouble? Copy a report</button></div></section>
 <section class="sheet" id="wake" hidden><div><h2>Safari stopped listening</h2><p>It does this sometimes, and a quick reload wakes it up. Your climb and stickers are saved.</p><button class="big" id="wakeGo">Wake it up</button><button class="soft" data-report>Copy a report for the maker</button></div></section>
@@ -240,7 +245,7 @@ const hush=()=>{talk++;synth?.cancel()};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 // A short diary of what the mic did, for the Copy report button.
 const diary=[],note=(k,x='')=>{diary.push(`${(performance.now()/1000).toFixed(1)} ${k}${x?' '+x:''}`);if(diary.length>90)diary.shift()};
-function watch(r,tag){for(const e of['start','audiostart','soundstart','speechstart','speechend','audioend','nomatch','end'])r.addEventListener(e,()=>note(tag+' '+e));r.addEventListener('error',e=>note(tag+' ERROR',e.error+' '+(e.message||'')));r.addEventListener('result',e=>{const x=e.results[e.results.length-1];note(tag+' heard',`${x[0].transcript}${x.isFinal?' (final)':''}`)})}
+function watch(r,tag){for(const e of['start','audiostart','soundstart','speechstart','speechend','audioend','nomatch','end'])r.addEventListener(e,()=>note(tag+' '+e));r.addEventListener('start',e=>e?.where&&note(tag+' on',e.where));r.addEventListener('error',e=>note(tag+' ERROR',e.error+' '+(e.message||'')));r.addEventListener('result',e=>{const x=e.results[e.results.length-1];note(tag+' heard',`${x[0].transcript}${x.isFinal?' (final)':''}`)})}
 // One phrase per session. tap: the player taps the mic for each word (always on Apple devices, elsewhere only if hands-free fails).
 const mic={rec:null,want:false,live:false,tap:false,worked:false,swaps:0,net:0,busy:0,deaf:0,waiting:[],
  listen(){
@@ -584,6 +589,7 @@ for(const b of document.querySelectorAll('[data-report]'))b.onclick=async()=>{
  try{await navigator.clipboard.writeText(t);b.textContent='Copied. Paste it in a message'}catch{const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='width:100%;height:120px;font:12px monospace';b.replaceWith(x);x.select()}
 };
 $('goTap').onclick=()=>begin('tap');
+$('privacyGo').onclick=()=>{const p=$('privacy');p.querySelector('iframe').src='privacy.html';p.hidden=false};$('privacyNo').onclick=()=>$('privacy').hidden=true;
 $('wakeGo').onclick=()=>{keepRun();location.reload()};
 let old=null;try{old=JSON.parse(sessionStorage.getItem('frog-run'));sessionStorage.removeItem('frog-run')}catch{}
 if(old?.q?.length&&SR){$('back').hidden=false;$('backGo').onclick=()=>{unlock();begin('mic',old)};$('backNo').onclick=()=>$('back').hidden=true}

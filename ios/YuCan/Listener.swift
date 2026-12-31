@@ -7,6 +7,10 @@ final class Listener {
 
     private var id = 0
     private var recognizer: SFSpeechRecognizer?
+    /// Languages where recognition on the device failed, so Apple's servers are used until the app restarts.
+    private var needsServer: Set<String> = []
+    private var onDevice = false
+    private var language = ""
     private var engine: AVAudioEngine?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
@@ -53,6 +57,10 @@ final class Listener {
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.contextualStrings = hints
+        // Keep voices on the device whenever it can recognise this language by itself.
+        self.language = language
+        onDevice = recognizer.supportsOnDeviceRecognition && !needsServer.contains(language)
+        request.requiresOnDeviceRecognition = onDevice
         let engine = AVAudioEngine()
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
@@ -74,7 +82,7 @@ final class Listener {
         }
         self.engine = engine
         self.request = request
-        emit(session, "start", [:])
+        emit(session, "start", ["where": onDevice ? "device" : "server"])
         emit(session, "audiostart", [:])
         waitForQuiet(seconds: 10)
 
@@ -98,7 +106,10 @@ final class Listener {
         }
         if let error {
             // Silence is reported as an error too; only a lost connection is worth telling the player about.
+            let code = (error as NSError).code
             let offline = (error as NSError).domain == NSURLErrorDomain
+            // 1110 and 203 mean nothing was said. Anything else means the device can't do it alone after all.
+            if onDevice, !heardWords, code != 1110, code != 203 { needsServer.insert(language) }
             finish(error: heardWords ? nil : offline ? "network" : "no-speech")
         }
     }

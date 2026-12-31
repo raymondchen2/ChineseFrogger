@@ -39,7 +39,7 @@ struct GameView: UIViewRepresentable {
 
 /// Serves the game from inside the app at a steady address, so saved stickers stay put.
 final class GameFiles: NSObject, WKURLSchemeHandler {
-    private let types = ["html": "text/html", "js": "text/javascript", "png": "image/png"]
+    private let types = ["html": "text/html", "js": "text/javascript", "png": "image/png", "woff2": "font/woff2"]
 
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url,
