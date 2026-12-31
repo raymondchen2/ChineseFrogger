@@ -91,6 +91,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button class="soft" id="goTap" style="margin-top:8px">Play without the mic</button>
 <button id="micTest" class="link">Check my mic</button>
 <button id="reset" class="link">Empty this sticker book</button>
+<p style="color:#fff;font-size:14px;text-align:center">Version 9</p>
 </div></main>
 
 <main id="play" hidden><canvas id="c" aria-hidden="true"></canvas>
@@ -108,6 +109,8 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button class="big" id="mcGo">Start climbing</button><button class="soft" id="mcRetry">Try again</button><button class="soft" data-report hidden>Copy a report for the maker</button><button class="soft" id="mcBack">Back</button></div></section>
 <section class="sheet" id="award" hidden><div><p style="font-size:26px;font-weight:900">New sticker!</p><img class="pic" alt=""><h2></h2><p class="say"></p><button class="big" id="aNext">Stick it in my book</button></div></section>
 <section class="sheet" id="paused" hidden><div><h2>Paused</h2><p>Your stickers and dots are saved.</p><button class="big" id="resume">Keep hopping</button><button class="soft" id="quit">Back to my stickers</button><button class="soft" data-report>Mic trouble? Copy a report</button></div></section>
+<section class="sheet" id="wake" hidden><div><h2>Safari stopped listening</h2><p>It does this sometimes, and a quick reload wakes it up. Your climb and stickers are saved.</p><button class="big" id="wakeGo">Wake it up</button><button class="soft" data-report>Copy a report for the maker</button></div></section>
+<section class="sheet" id="back" hidden><div><h2>Welcome back</h2><p>The frog is waiting where you left him.</p><button class="big" id="backGo">Keep hopping</button><button class="soft" id="backNo">Back to my stickers</button></div></section>
 <section class="sheet" id="done" hidden><div><h2>You reached the top!</h2><p id="sum"></p><ul id="gains"></ul><button class="big" id="again">Climb again</button><button class="soft" id="toBook">See my stickers</button></div></section>
 <script src="jyut.js"></script><script src="pinyin.js"></script>
 <script>
@@ -162,14 +165,15 @@ let deck=DECKS.food;const $=i=>document.getElementById(i);
 const NATIVE=!!window.FrogNative; // the iPhone app supplies its own mic and voice, see ios/
 const UA=navigator.userAgent,iPhone=/iPhone|iPad|CriOS|FxiOS/.test(UA)||navigator.maxTouchPoints>1&&/Mac/.test(UA);
 const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(UA),mac=!iPhone&&/Mac/.test(UA),appName=NATIVE?'Fat Frog':safari?'Safari':/Edg/.test(UA)?'Edge':'Chrome';
-// Apple's speech engine (Safari, and every browser on iPhone) goes deaf if a session is cut short, so there we never cut one.
+// Apple's speech engine (Safari, and every browser on iPhone) goes deaf unless each session starts just after
+// the page has spoken, and is left to end by itself. https://bugs.webkit.org/show_bug.cgi?id=321436
 const apple=!NATIVE&&(safari||iPhone),localCodes=apple||NATIVE||/Edg/.test(UA);
 const LANGS={
  yue:{name:'Cantonese',letters:'Jyutping',main:JYUT,alt:JYUT_ALT,codes:['yue-Hant-HK','zh-HK'],region:'Cantonese (Hong Kong)',
-  voice:v=>/^(zh[-_]hk|yue)/i.test(v.lang)||/cantonese|粵|粤/i.test(v.name),
+  ask:'呢個係乜嘢？',voice:v=>/^(zh[-_]hk|yue)/i.test(v.lang)||/cantonese|粵|粤/i.test(v.name),
   fold:s=>s.replace(/\d/,'').replace(/^ng(?=[aeiou])/,'').replace(/^n(?!g)/,'l').replace(/^(g|k)w(?=o)/,'$1').replace(/ng$/,'n').replace(/k$/,'t')},
  cmn:{name:'Mandarin',letters:'Pinyin',main:PINYIN,alt:PINYIN_ALT,codes:['cmn-Hans-CN','zh-CN'],region:'Chinese (China mainland)',
-  voice:v=>/^(zh[-_]cn|cmn|zh[-_]hans([-_]cn)?$)/i.test(v.lang)&&!/cantonese|粵|粤/i.test(v.name),
+  ask:'这是什么？',voice:v=>/^(zh[-_]cn|cmn|zh[-_]hans([-_]cn)?$)/i.test(v.lang)&&!/cantonese|粵|粤/i.test(v.name),
   fold:s=>s.replace(/\d/,'').replace(/^([zcs])h/,'$1').replace(/(i|e)ng$/,'$1n')}};
 for(const k in LANGS){const l=LANGS[k];if(localCodes)l.codes.reverse();l.read={};l.first={};
  for(const s in l.main)for(const ch of l.main[s]){(l.read[ch]??=[]).push(s);l.first[ch]=s}
@@ -213,10 +217,11 @@ function pickVoice(){
  $('voiceNote').textContent=`This device has no ${lang().name} voice, so you won’t hear the words. On a Mac, iPhone or iPad, add a ${lang().region} voice under Accessibility, Spoken Content.`;
 }
 synth?.addEventListener?.('voiceschanged',pickVoice);setTimeout(()=>{voicesDue=true;pickVoice()},2000);
-function speak(w,done){
+const speak=(w,done)=>say(w[set.lang].say,done);
+function say(text,done){
  const id=++talk;let over=false;const end=()=>{if(over)return;over=true;clearTimeout(t);if(id===talk)done?.()};
  const t=setTimeout(end,voice?4000:500);if(!synth||!voice)return;
- synth.cancel();const u=keep=new SpeechSynthesisUtterance(w[set.lang].say);u.voice=voice;u.lang=voice.lang;u.rate=.8;u.onend=u.onerror=end;synth.speak(u);
+ synth.cancel();const u=keep=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=.8;u.onend=u.onerror=end;synth.speak(u);
 }
 const hush=()=>{talk++;synth?.cancel()};
 
@@ -226,12 +231,12 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const diary=[],note=(k,x='')=>{diary.push(`${(performance.now()/1000).toFixed(1)} ${k}${x?' '+x:''}`);if(diary.length>90)diary.shift()};
 function watch(r,tag){for(const e of['start','audiostart','soundstart','speechstart','speechend','audioend','nomatch','end'])r.addEventListener(e,()=>note(tag+' '+e));r.addEventListener('error',e=>note(tag+' ERROR',e.error+' '+(e.message||'')));r.addEventListener('result',e=>{const x=e.results[e.results.length-1];note(tag+' heard',`${x[0].transcript}${x.isFinal?' (final)':''}`)})}
 // One phrase per session. tap: the player taps the mic for each word (always on Apple devices, elsewhere only if hands-free fails).
-const mic={rec:null,want:false,live:false,tap:apple,worked:false,swaps:0,net:0,busy:0,deaf:0,waiting:[],
+const mic={rec:null,want:false,live:false,tap:false,worked:false,swaps:0,net:0,busy:0,deaf:0,waiting:[],
  listen(){
   this.want=true;if(this.rec)return this.quiet(()=>{if(run.item?.phase==='listen')mic.listen()});
   const r=this.rec=new SR(),born=run.item;let sound=false;watch(r,'game');note('game open',lang().codes[0]+(this.tap?' tap':' auto'));
   r.lang=lang().codes[0];r.continuous=false;r.interimResults=true;r.maxAlternatives=8;r.hints=deck.map(w=>w[set.lang].say); // only the app uses hints
-  const ear=()=>{sound=true;mic.deaf=0};r.onsoundstart=r.onspeechstart=ear;
+  const ear=()=>{sound=true;mic.deaf=0;if(born)born.sound=true};r.onsoundstart=r.onspeechstart=ear;
   r.onstart=()=>{if(mic.want){mic.live=mic.worked=true;turn()}};
   r.onresult=e=>{ear();mic.net=mic.busy=0;if(!mic.want||run.item!==born)return;const a=[];let fin=false;
    for(let i=0;i<e.results.length;i++){for(const x of e.results[i])a.push(x.transcript);if(i>=e.resultIndex&&e.results[i].isFinal)fin=true}heard(a,fin)};
@@ -240,9 +245,9 @@ const mic={rec:null,want:false,live:false,tap:apple,worked:false,swaps:0,net:0,b
    else if(c==='audio-capture'){if(++mic.busy>3){mic.done(r);micGone(c)}}
    else if(c==='language-not-supported'){lang().codes.reverse();if(++mic.swaps>1){mic.done(r);micGone(c)}}
    else if(c==='network'&&++mic.net>2){mic.done(r);micGone(c)}};
-  r.onend=()=>{if(mic.rec!==r)return;if(!sound&&mic.want&&++mic.deaf>1&&!mic.tap){mic.tap=true;note('switching to tap')}mic.done(r);
+  r.onend=()=>{if(mic.rec!==r)return;const lost=!sound&&mic.want&&++mic.deaf>1;if(lost&&!apple&&!mic.tap){mic.tap=true;note('switching to tap')}mic.done(r);if(lost&&apple)return wake();
    const it=run.item;if(!mic.want||!run.on||it!==born||!/listen|turn/.test(it?.phase))return;
-   if(mic.tap)needTap();else setTimeout(()=>{if(mic.want&&!mic.rec&&run.item===born&&run.on&&/listen|turn/.test(born.phase))mic.listen()},150)};
+   if(mic.tap)needTap();else if(apple){it.phase='listen';prompt(it)}else setTimeout(()=>{if(mic.want&&!mic.rec&&run.item===born&&run.on&&/listen|turn/.test(born.phase))mic.listen()},150)};
   try{r.start()}catch(x){note('game start failed',x.name);this.done(r);this.tap=true;needTap()}
  },
  done(r){if(this.rec!==r)return;this.rec=null;this.live=false;const w=this.waiting;this.waiting=[];w.forEach(f=>f())},
@@ -250,7 +255,7 @@ const mic={rec:null,want:false,live:false,tap:apple,worked:false,swaps:0,net:0,b
  quiet(then){
   this.want=this.live=false;const r=this.rec;if(!r)return then?.();if(then)this.waiting.push(then);
   const kill=()=>{if(this.rec!==r)return;note('game cut');try{r.abort()}catch{}setTimeout(()=>this.done(r),500)};
-  if(apple)setTimeout(kill,then?2500:9000);else kill();
+  if(apple)setTimeout(kill,then?12000:15000);else kill();
  }};
 function micGone(why){leave();micSheet(why)}
 // Some phones only open the mic from a tap.
@@ -275,8 +280,9 @@ function plan(){
  return out;
 }
 const hopText=()=>{const n=run.q.length;$('hops').textContent=n===1?'1 hop to the top':n+' hops to the top'};
-function begin(mode){
- Object.assign(run,{on:true,mode,q:plan(),item:null,pad:0,cam:0,gain:{},hops:0,wait:.7});
+function begin(mode,old){
+ Object.assign(run,{on:true,mode,q:plan(),item:null,pad:0,cam:0,gain:{},hops:0,wait:.7});mic.deaf=0;
+ if(old){const q=old.q.map(([en,recall,falls,wasRecall,extra])=>({w:ALL.find(w=>w.en===en),recall,helped:!recall,falls,wasRecall,extra})).filter(e=>e.w);if(q.length)Object.assign(run,{q,pad:old.pad,cam:old.pad,gain:old.gain,hops:old.hops})}
  $('micNote').hidden=true;$('micIcon').setAttribute('d',mode==='mic'?'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7':'M5 12.500l4.500 4.500L19 7.500');
  $('mic').setAttribute('aria-label',mode==='mic'?'Microphone':'I said it');
  view('play');hopText();status('Up we go!');size();
@@ -295,9 +301,17 @@ function hear(){
 }
 function ready(){
  const it=run.item;if(run.mode!=='mic')return turn();if(mic.tap)return needTap();
- setTimeout(()=>{if(run.item!==it||!run.on||it.phase!=='listen')return;mic.listen();
-  setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live){note('never opened');mic.tap=true;mic.quiet(needTap)}},3000)},120);
+ if(apple&&it.e.recall)prompt(it);else openEar(it);
 }
+// Apple only: say something right before listening. From memory, ask "what is this?" so the answer isn't given away.
+function prompt(it){const here=()=>run.item===it&&run.on&&it.phase==='listen';mic.quiet(()=>here()&&say(it.e.recall?lang().ask:it.e.w[set.lang].say,()=>here()&&openEar(it)))}
+function openEar(it){
+ setTimeout(()=>{if(run.item!==it||!run.on||it.phase!=='listen')return;mic.listen();
+  setTimeout(()=>{if(run.item===it&&run.on&&it.phase==='listen'&&!mic.live){note('never opened');mic.tap=true;if(apple)needTap();else mic.quiet(needTap)}},3500)},apple?400:120);
+}
+// Last resort: only a fresh page brings Safari's hearing back, so keep the climb and offer one tap.
+function wake(){note('gone deaf');run.on=false;hush();$('wake').hidden=false;$('wakeGo').focus({preventScroll:true})}
+const keepRun=()=>{const c=e=>[e.w.en,e.recall,e.falls,!!e.wasRecall,e.extra];try{sessionStorage.setItem('frog-run',JSON.stringify({q:run.q.map(c),pad:run.pad,hops:run.hops,gain:run.gain}))}catch{}};
 function turn(){
  const it=run.item;if(!it||!/listen|tap/.test(it.phase))return;it.phase='turn';
  status(it.miss?'Say it again':run.mode==='mic'?(it.e.recall?'From memory, say it!':'Your turn, say it!'):(it.e.recall?'Say it from memory, then tap':'Say it, then tap'));
@@ -317,10 +331,10 @@ function right(checked){
   if(r.stars===NEED)it.award=true;else msg=`${r.stars} of ${NEED} for the sticker`;
  }else if(checked&&!e.extra&&e.wasRecall){const c=card(e.w,true);c.extra=true;run.q.splice(Math.min(3,run.q.length),0,c)}
  save('frog-book',book);status(msg);hopText();it.phase='hop';it.t=0;it.said=!e.recall;
- mic.quiet(e.recall?()=>speak(e.w,()=>it.said=true):null);
+ if(apple&&run.mode==='mic'){it.said=true;mic.quiet()}else mic.quiet(e.recall?()=>speak(e.w,()=>it.said=true):null);
 }
 function fall(){
- const it=run.item;it.phase='fall';it.t=0;it.heard='';mic.quiet();$('override').hidden=true;
+ const it=run.item;it.phase='fall';it.t=0;it.heard='';mic.quiet();if(apple&&run.mode==='mic'&&!it.sound&&++mic.deaf>1)return wake();$('override').hidden=true;
  it.e.wasRecall||=it.e.recall;it.e.falls++;it.e.helped=true;it.e.recall=false;
  status(it.e.falls>2?'We’ll practise that one later':it.e.wasRecall?'Splash! Listen again':'Splash! One more time');
 }
@@ -525,7 +539,7 @@ function micSheet(code){
   r.onaudiostart=isOpen;r.onsoundstart=r.onspeechstart=heardSound;
   r.onresult=e=>{if(!mine()||over)return;heardSound();const t=e.results[e.results.length-1][0].transcript.trim();if(!t)return;
    if(code==='en-US')return fail('nolang');
-   got=words=true;step('words','ok');$('mcHeard').textContent=`It works! I heard “${sounds(t)||t}”`;mic.worked=true;if(lang().codes[0]!==code)lang().codes.reverse();if(!apple)$('mcGo').disabled=false;else later(()=>$('mcGo').disabled=false,3000)};
+   got=words=true;step('words','ok');$('mcHeard').textContent=`It works! I heard “${sounds(t)||t}”`;mic.worked=true;if(lang().codes[0]!==code)lang().codes.reverse();if(!apple)$('mcGo').disabled=false;else later(()=>$('mcGo').disabled=false,10000)};
   r.onerror=e=>{if(!mine()||over||e.error==='aborted'||e.error==='no-speech')return;if(e.error==='language-not-supported')return nextTry();fail(e.error)};
   r.onend=()=>{if(!mine()||over)return;if(got){test.r=null;$('mcGo').disabled=false}else nextTry()};
   later(nextTry,9000);
@@ -551,6 +565,9 @@ for(const b of document.querySelectorAll('[data-report]'))b.onclick=async()=>{
  try{await navigator.clipboard.writeText(t);b.textContent='Copied. Paste it in a message'}catch{const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='width:100%;height:120px;font:12px monospace';b.replaceWith(x);x.select()}
 };
 $('goTap').onclick=()=>begin('tap');
+$('wakeGo').onclick=()=>{keepRun();location.reload()};
+let old=null;try{old=JSON.parse(sessionStorage.getItem('frog-run'));sessionStorage.removeItem('frog-run')}catch{}
+if(old?.q?.length&&SR){$('back').hidden=false;$('backGo').onclick=()=>{unlock();begin('mic',old)};$('backNo').onclick=()=>$('back').hidden=true}
 if(!SR){$('goMic').hidden=$('micTest').hidden=true;$('micNote').hidden=false;$('micNote').textContent='This browser can’t check speech. Use Chrome or Safari for that, or play without the mic.'}
 $('mic').onclick=()=>{const it=run.item;if(!it||!run.on)return;if(run.mode==='tap'){if(it.phase==='turn')right(false)}else if(it.phase==='tap'){it.phase='listen';status('Listening…');mic.listen()}};
 $('replay').onclick=hear;

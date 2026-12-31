@@ -44,4 +44,6 @@ Installed this way, the app stops opening after 7 days until you press Run again
 
 ## How listening works
 
-The game uses the browser's own speech recognition, which may send audio to Apple or Google. It compares sounds, not characters, so a homophone still counts. On Apple devices the player taps the mic for each word, and the game never cuts a listening session short, because Safari can stop hearing after that.
+The game uses the browser's own speech recognition, which may send audio to Apple or Google. It compares sounds, not characters, so a homophone still counts. In Safari, the page speaks before every listen and never cuts a session short, because Safari can stop hearing otherwise ([WebKit bug 321436](https://bugs.webkit.org/show_bug.cgi?id=321436)). If it goes deaf anyway, the game offers a one-tap reload that keeps the climb.
+
+Raise the version number near the bottom of the home screen with each release.
