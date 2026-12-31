@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 @main
-struct ChineseFroggerApp: App {
+struct YuCanApp: App {
     var body: some Scene {
         WindowGroup {
             GameView().ignoresSafeArea().statusBarHidden()
@@ -25,7 +25,7 @@ struct GameView: UIViewRepresentable {
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.scrollView.bounces = false
         view.isOpaque = false
-        view.backgroundColor = UIColor(red: 0.16, green: 0.43, blue: 0.96, alpha: 1)
+        view.backgroundColor = UIColor(red: 0.05, green: 0.49, blue: 0.53, alpha: 1)
         #if DEBUG
         view.isInspectable = true
         #endif

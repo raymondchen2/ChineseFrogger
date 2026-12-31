@@ -1,8 +1,8 @@
-# ChineseFrogger
+# YuCan
 
-A speaking game for learning Cantonese and Mandarin. A very fat frog climbs a pond, one lily pad per word. Hear a word, say it back, and he hops. Say a word from memory five times, with no help, and it becomes a sticker.
+A speaking game for learning Cantonese and Mandarin. A fat carp leaps up a waterfall, one pool per word. Hear a word, say it back, and he leaps. At the top he clears the Dragon Gate and becomes a dragon, as in the old legend. *Yu* (魚) is fish. Say a word from memory five times, with no help, and it becomes a sticker.
 
-**Play:** https://chinesefrogger.netlify.app (Safari or Chrome, with the mic allowed)
+**Play:** https://raymondchen2.github.io/ChineseFrogger/ (Safari or Chrome, with the mic allowed)
 
 ## Run it on your computer
 
@@ -35,9 +35,9 @@ It plays every category in both languages against a stand-in speech engine, incl
 
 To put it on your own iPhone for free you need a Mac with Xcode 16 or newer, and iOS 17 or newer on the phone:
 
-1. Open `ios/ChineseFrogger.xcodeproj`.
+1. Open `ios/YuCan.xcodeproj`.
 2. In Xcode's settings, add your Apple Account.
-3. Select the ChineseFrogger target, open **Signing & Capabilities** and choose your name as the team. If the bundle identifier is taken, change it to something unique.
+3. Select the YuCan target, open **Signing & Capabilities** and choose your name as the team. If the bundle identifier is taken, change it to something unique.
 4. Plug in the phone, pick it at the top of the window and press Run. The phone may ask you to turn on Developer Mode and to trust your account.
 
 Installed this way, the app stops opening after 7 days until you press Run again.
