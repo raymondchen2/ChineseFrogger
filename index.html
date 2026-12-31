@@ -100,7 +100,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stro
 <button id="micTest" class="link">Check my mic</button>
 <button id="reset" class="link">Empty this sticker book</button>
 <button id="privacyGo" class="link">Privacy</button>
-<p style="color:#fff;font-size:14px;text-align:center">Version 12</p>
+<p style="color:#fff;font-size:14px;text-align:center">Version 13</p>
 </div></main>
 
 <main id="play" hidden><canvas id="c" aria-hidden="true"></canvas>
@@ -172,13 +172,13 @@ actions:[
  word('Drive','drive','揸車','zaa1 ce1','开车','kai1 che1','kāi chē',{yue:['hoi1 ce1']}),
  word('Fly','fly','飛','fei1','飞','fei1','fēi'),
  word('Fight','fight','打交','daa2 gaau1','打架','da3 jia4','dǎ jià',{yue:['daa2 gaa3']})]};
-// The categories on the home screen, in order. eats: the frog swallows it on landing; otherwise it leaps away.
+// The categories on the home screen, in order. eats: the carp swallows it on landing; otherwise it leaps away.
 const CATS=[{id:'food',name:'Food',eats:true},{id:'animals',name:'Animals',eats:false},{id:'actions',name:'Actions',eats:false}];
 const ALL=Object.values(DECKS).flat();
 let deck=DECKS.food;const $=i=>document.getElementById(i);
 
 /* ---------- Languages. fold = what "forgiving" ignores: tones, plus sound mergers common among native speakers ---------- */
-const NATIVE=!!window.FrogNative; // the iPhone app supplies its own mic and voice, see ios/
+const NATIVE=!!window.YuNative; // the iPhone app supplies its own mic and voice, see ios/
 const UA=navigator.userAgent,iPhone=/iPhone|iPad|CriOS|FxiOS/.test(UA)||navigator.maxTouchPoints>1&&/Mac/.test(UA);
 const safari=/^((?!Chrome|Chromium|CriOS|Android|Edg).)*Safari/.test(UA),mac=!iPhone&&/Mac/.test(UA),appName=NATIVE?'Yu Can':safari?'Safari':/Edg/.test(UA)?'Edge':'Chrome';
 // Apple's speech engine (Safari, and every browser on iPhone) goes deaf unless each session starts just after
@@ -216,9 +216,11 @@ const sounds=t=>[...t].map(c=>lang().first[c]).filter(Boolean).slice(-5).map(s=>
 /* ---------- Settings and sticker book (kept on this device, one book per language) ---------- */
 const load=(k,d)=>{try{return{...d,...JSON.parse(localStorage.getItem(k)||'{}')}}catch{return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let set=load('frog-set2',{lang:'yue',cat:'food',speed:'12',tones:'easy',jyut:'1'});if(!LANGS[set.lang])set.lang='yue';if(!DECKS[set.cat])set.cat='food';deck=DECKS[set.cat];
+// Saves made under the game's first name move to the new one, so no stickers are lost.
+try{for(const[a,b]of[['frog-set2','yucan-set'],['frog-book','yucan-book'],['frog-mic','yucan-mic']]){const v=localStorage.getItem(a);if(v!==null){if(localStorage.getItem(b)===null)localStorage.setItem(b,v);localStorage.removeItem(a)}}}catch{}
+let set=load('yucan-set',{lang:'yue',cat:'food',speed:'12',tones:'easy',jyut:'1'});if(!LANGS[set.lang])set.lang='yue';if(!DECKS[set.cat])set.cat='food';deck=DECKS[set.cat];
 const cat=()=>CATS.find(c=>c.id===set.cat);
-const book=load('frog-book',{yue:{},cmn:{}}),NEED=5;
+const book=load('yucan-book',{yue:{},cmn:{}}),NEED=5;
 // known = repeated correctly at least once; stars = named from memory with no help
 const rec=w=>book[set.lang][w.en]??={known:false,stars:0};
 const has=w=>rec(w).stars>=NEED;
@@ -327,7 +329,7 @@ function openEar(it){
 }
 // Last resort: only a fresh page brings Safari's hearing back, so keep the climb and offer one tap.
 function wake(){note('gone deaf');run.on=false;hush();$('wake').hidden=false;$('wakeGo').focus({preventScroll:true})}
-const keepRun=()=>{const c=e=>[e.w.en,e.recall,e.falls,!!e.wasRecall,e.extra];try{sessionStorage.setItem('frog-run',JSON.stringify({q:run.q.map(c),pad:run.pad,hops:run.hops,gain:run.gain}))}catch{}};
+const keepRun=()=>{const c=e=>[e.w.en,e.recall,e.falls,!!e.wasRecall,e.extra];try{sessionStorage.setItem('yucan-run',JSON.stringify({q:run.q.map(c),pad:run.pad,hops:run.hops,gain:run.gain}))}catch{}};
 function turn(){
  const it=run.item;if(!it||!/listen|tap/.test(it.phase))return;it.phase='turn';
  status(it.miss?'Say it again':run.mode==='mic'?(it.e.recall?'From memory, say it!':'Your turn, say it!'):(it.e.recall?'Say it from memory, then tap':'Say it, then tap'));
@@ -346,7 +348,7 @@ function right(checked){
   r.stars++;run.gain[e.w.en]=(run.gain[e.w.en]||0)+1;it.star=true;
   if(r.stars===NEED)it.award=true;else msg=`${r.stars} of ${NEED} for the sticker`;
  }else if(checked&&!e.extra&&e.wasRecall){const c=card(e.w,true);c.extra=true;run.q.splice(Math.min(3,run.q.length),0,c)}
- save('frog-book',book);status(msg);hopText();it.phase='hop';it.t=0;it.said=!e.recall;
+ save('yucan-book',book);status(msg);hopText();it.phase='hop';it.t=0;it.said=!e.recall;
  if(apple&&run.mode==='mic'){it.said=true;mic.quiet()}else mic.quiet(e.recall?()=>speak(e.w,()=>it.said=true):null);
 }
 function fall(){
@@ -515,17 +517,17 @@ function drawBook(){
  $('cats').innerHTML=CATS.map(c=>`<button data-c="${c.id}" aria-pressed="${c.id===set.cat}">${c.name} <small>${DECKS[c.id].filter(has).length} of ${DECKS[c.id].length}</small></button>`).join('');
  $('grid').innerHTML=deck.map((w,i)=>`<li><button data-i="${i}" aria-label="${w.en}, ${has(w)?'sticker collected':rec(w).stars+' of '+NEED}"><img alt="" src="${pic(w,has(w))}">${has(w)?`<span>${w.en}</span>`:`<div class="dots">${dots(rec(w).stars)}</div>`}</button></li>`).join('');
 }
-$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();disarm();set.cat=b.dataset.c;deck=DECKS[set.cat];save('frog-set2',set);drawBook();$('cats').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;hush();disarm();set.cat=b.dataset.c;deck=DECKS[set.cat];save('yucan-set',set);drawBook();$('cats').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
 let open=null;
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=open=deck[b.dataset.i],s=$('detail'),n=rec(w).stars;
  s.querySelector('img').src=pic(w,has(w));s.querySelector('h2').textContent=w.en;s.querySelector('.say').textContent=set.jyut?plain(w):'';s.querySelector('.dots').innerHTML=dots(n);
  s.querySelector('.msg').textContent=has(w)?'You remembered it five times. It’s yours!':`Say it from memory ${NEED-n} more ${NEED-n===1?'time':'times'} to get this sticker.`;s.hidden=false;$('dHear').focus({preventScroll:true})};
 $('dHear').onclick=()=>speak(open);
 document.querySelector('[data-close]').onclick=()=>{hush();$('detail').hidden=true};
-function choose(k,v){set[k]=v;save('frog-set2',set);for(const b of document.querySelectorAll(`[data-set=${k}] button`))b.setAttribute('aria-pressed',b.dataset.v===v);if(k==='lang'){mic.swaps=0;pickVoice();drawBook()}}
+function choose(k,v){set[k]=v;save('yucan-set',set);for(const b of document.querySelectorAll(`[data-set=${k}] button`))b.setAttribute('aria-pressed',b.dataset.v===v);if(k==='lang'){mic.swaps=0;pickVoice();drawBook()}}
 for(const s of document.querySelectorAll('[data-set]'))s.onclick=e=>{const b=e.target.closest('button');if(b){hush();disarm();choose(s.dataset.set,b.dataset.v)}};
 let armed=false;const disarm=()=>{armed=false;$('reset').textContent='Empty this sticker book'};
-$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again to erase your ${lang().name} ${cat().name.toLowerCase()} stickers`;setTimeout(disarm,4000);return}for(const w of deck)delete book[set.lang][w.en];save('frog-book',book);disarm();drawBook()};
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent=`Tap again to erase your ${lang().name} ${cat().name.toLowerCase()} stickers`;setTimeout(disarm,4000);return}for(const w of deck)delete book[set.lang][w.en];save('yucan-book',book);disarm();drawBook()};
 
 /* ---------- Controls ---------- */
 // Mic check: three steps, so when something fails we can say which one and how to fix it.
@@ -581,9 +583,9 @@ function micSheet(code){
 }
 function closeCheck(){test.stop();$('miccheck').hidden=true}
 const unlock=()=>{if(synth&&voice){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}}; // phones only allow sound after a tap
-function climb(){closeCheck();save('frog-mic',{ok:true});unlock();setTimeout(()=>begin('mic'),apple?100:350)}
+function climb(){closeCheck();save('yucan-mic',{ok:true});unlock();setTimeout(()=>begin('mic'),apple?100:350)}
 $('mcGo').onclick=climb;$('mcRetry').onclick=$('micTest').onclick=()=>micSheet();$('mcBack').onclick=closeCheck;
-$('goMic').onclick=()=>{synth?.cancel();$('micNote').hidden=true;if(!load('frog-mic',{ok:false}).ok)return micSheet();unlock();begin('mic')};
+$('goMic').onclick=()=>{synth?.cancel();$('micNote').hidden=true;if(!load('yucan-mic',{ok:false}).ok)return micSheet();unlock();begin('mic')};
 for(const b of document.querySelectorAll('[data-report]'))b.onclick=async()=>{
  const t=`Yu Can mic report\n${UA}\nlanguage ${set.lang} ${lang().codes.join(',')}, tap ${mic.tap}, voice ${voice?voice.name+' '+voice.lang:'none'}\n`+diary.join('\n');
  try{await navigator.clipboard.writeText(t);b.textContent='Copied. Paste it in a message'}catch{const x=document.createElement('textarea');x.value=t;x.readOnly=true;x.style.cssText='width:100%;height:120px;font:12px monospace';b.replaceWith(x);x.select()}
@@ -591,7 +593,7 @@ for(const b of document.querySelectorAll('[data-report]'))b.onclick=async()=>{
 $('goTap').onclick=()=>begin('tap');
 $('privacyGo').onclick=()=>{const p=$('privacy');p.querySelector('iframe').src='privacy.html';p.hidden=false};$('privacyNo').onclick=()=>$('privacy').hidden=true;
 $('wakeGo').onclick=()=>{keepRun();location.reload()};
-let old=null;try{old=JSON.parse(sessionStorage.getItem('frog-run'));sessionStorage.removeItem('frog-run')}catch{}
+let old=null;try{old=JSON.parse(sessionStorage.getItem('yucan-run'));sessionStorage.removeItem('yucan-run')}catch{}
 if(old?.q?.length&&SR){$('back').hidden=false;$('backGo').onclick=()=>{unlock();begin('mic',old)};$('backNo').onclick=()=>$('back').hidden=true}
 if(!SR){$('goMic').hidden=$('micTest').hidden=true;$('micNote').hidden=false;$('micNote').textContent='This browser can’t check speech. Use Chrome or Safari for that, or play without the mic.'}
 $('mic').onclick=()=>{const it=run.item;if(!it||!run.on)return;if(run.mode==='tap'){if(it.phase==='turn')right(false)}else if(it.phase==='tap'){it.phase='listen';status('Listening…');mic.listen()}};
@@ -612,6 +614,6 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;
  if(!$('play').hidden){if(run.on)update(dt);draw();const it=run.item,left=it&&/turn|tap|listen/.test(it.phase)?it.left*100:0;$('time').style.visibility=left>1?'':'hidden';$('time').setAttribute('stroke-dasharray',`${Math.max(0,left)} 100`);$('mic').classList.toggle('tap',it?.phase==='tap');$('mic').classList.toggle('on',!!it&&(it.phase==='turn'||it.phase==='tap'))}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__frog={mic,diary,run,book,ALL,DECKS,matches,plan,set,ART};
+window.__yucan={mic,diary,run,book,ALL,DECKS,matches,plan,set,ART};
 }
 </script></body></html>

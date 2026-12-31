@@ -1,8 +1,8 @@
 // Stands in for the browser's speech features inside the iPhone app. See Bridge.swift.
 {
-const post = m => webkit.messageHandlers.frog.postMessage(m), live = {};
+const post = m => webkit.messageHandlers.yucan.postMessage(m), live = {};
 let next = 1;
-window.FrogNative = {emit(id, name, detail) { live[id]?.native(name, detail) }};
+window.YuNative = {emit(id, name, detail) { live[id]?.native(name, detail) }};
 class Recognition {
   constructor() { this.L = {}; this.lang = 'zh-HK'; this.hints = [] }
   addEventListener(n, f) { (this.L[n] ??= []).push(f) }
@@ -23,7 +23,7 @@ class Recognition {
 window.SpeechRecognition = window.webkitSpeechRecognition = Recognition;
 window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.rate = 1 } };
 Object.defineProperty(window, 'speechSynthesis', {configurable: true, value: {
-  getVoices: () => window.FROG_VOICES, addEventListener() {}, cancel() { post({cmd: 'hush'}) },
+  getVoices: () => window.YU_VOICES, addEventListener() {}, cancel() { post({cmd: 'hush'}) },
   speak(u) {
     if (u.volume === 0) return;
     const id = next++;

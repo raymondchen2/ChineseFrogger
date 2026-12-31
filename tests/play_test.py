@@ -30,24 +30,24 @@ with sync_playwright() as p:
   def pump(pg,until,n=1500):
     for i in range(n):
       if pg.evaluate("!document.getElementById('award').hidden"):pg.click('#aNext')
-      if pg.evaluate("__frog.run.on&&__frog.run.item?.phase=='tap'"):pg.click('#mic')
+      if pg.evaluate("__yucan.run.on&&__yucan.run.item?.phase=='tap'"):pg.click('#mic')
       if pg.evaluate(until):return True
       pg.wait_for_timeout(15)
     return False
   for nm,ua,cfg in(('safari',SAF,{'apple':True}),('chrome',CH,{})):
    for lang in('yue','cmn'):
     for cat in('food','animals','actions'):
-     c=b.new_context(viewport={'width':390,'height':844},user_agent=ua);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps(cfg)+FAST+"localStorage.setItem('frog-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/')
-     pg.evaluate("SAY=()=>{const i=__frog.run.item;return i&&i.e.w[__frog.set.lang].say}");pg.click(f'[data-v={lang}]');pg.click(f'[data-c={cat}]');pg.click('#goMic')
-     ok=pump(pg,"!document.getElementById('done').hidden");stars=pg.evaluate(f"Object.values(__frog.book.{lang}).reduce((a,x)=>a+x.stars,0)");cuts=pg.evaluate('cuts+(CFG.apple?talkedOver:0)');good=ok and stars==10 and not e and (nm=='chrome' or cuts==0);bad+=not good
+     c=b.new_context(viewport={'width':390,'height':844},user_agent=ua);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps(cfg)+FAST+"localStorage.setItem('yucan-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/')
+     pg.evaluate("SAY=()=>{const i=__yucan.run.item;return i&&i.e.w[__yucan.set.lang].say}");pg.click(f'[data-v={lang}]');pg.click(f'[data-c={cat}]');pg.click('#goMic')
+     ok=pump(pg,"!document.getElementById('done').hidden");stars=pg.evaluate(f"Object.values(__yucan.book.{lang}).reduce((a,x)=>a+x.stars,0)");cuts=pg.evaluate('cuts+(CFG.apple?talkedOver:0)');good=ok and stars==10 and not e and (nm=='chrome' or cuts==0);bad+=not good
      print('PASS' if good else 'FAIL',nm,lang,cat,'finished',ok,'dots',stars,'cuts',cuts,e);c.close()
   # Safari goes deaf mid-climb: one tap reloads the page and the climb carries on where it was
-  c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"SAY=()=>{const i=__frog.run.item;return i&&i.e.w[__frog.set.lang].say};localStorage.setItem('frog-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/');pg.click('#goMic')
-  pump(pg,"__frog.run.pad>=3");pg.evaluate("SAY=()=>null");gone=pump(pg,"!document.getElementById('wake').hidden",4000);at=pg.evaluate("__frog.run.pad");pg.click('#wakeGo');pg.wait_for_timeout(300);pg.click('#backGo');same=pg.evaluate("__frog.run.pad")==at;ok=pump(pg,"!document.getElementById('done').hidden");good=gone and same and ok and not e;bad+=not good
+  c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"SAY=()=>{const i=__yucan.run.item;return i&&i.e.w[__yucan.set.lang].say};localStorage.setItem('yucan-mic','{\"ok\":true}')");pg.goto('http://127.0.0.1:8126/');pg.click('#goMic')
+  pump(pg,"__yucan.run.pad>=3");pg.evaluate("SAY=()=>null");gone=pump(pg,"!document.getElementById('wake').hidden",4000);at=pg.evaluate("__yucan.run.pad");pg.click('#wakeGo');pg.wait_for_timeout(300);pg.click('#backGo');same=pg.evaluate("__yucan.run.pad")==at;ok=pump(pg,"!document.getElementById('done').hidden");good=gone and same and ok and not e;bad+=not good
   print('PASS' if good else 'FAIL','wakes up after going deaf',gone,same,ok,e);c.close()
   # silent player on Safari: falls three times per word, never stuck; hint gives no dot
-  c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"localStorage.setItem('frog-mic','{\"ok\":true}');localStorage.setItem('frog-set2','{\"speed\":\"6\"}')");pg.goto('http://127.0.0.1:8126/');pg.evaluate("SAY=()=>null");pg.click('#goMic')
-  print('PASS' if pump(pg,"__frog.run.pad>0||!document.getElementById('wake').hidden",4000) else 'FAIL','silent player is never stuck',e);c.close()
+  c=b.new_context(viewport={'width':390,'height':844},user_agent=SAF);pg=c.new_page();e=[];pg.on('pageerror',lambda x:e.append(str(x)));pg.add_init_script(MOCK%json.dumps({'apple':True})+FAST+"localStorage.setItem('yucan-mic','{\"ok\":true}');localStorage.setItem('yucan-set','{\"speed\":\"6\"}')");pg.goto('http://127.0.0.1:8126/');pg.evaluate("SAY=()=>null");pg.click('#goMic')
+  print('PASS' if pump(pg,"__yucan.run.pad>0||!document.getElementById('wake').hidden",4000) else 'FAIL','silent player is never stuck',e);c.close()
   b.close()
 print('failures',bad)
 sys.exit(bool(bad))

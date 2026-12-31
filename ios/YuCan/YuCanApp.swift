@@ -16,8 +16,9 @@ struct GameView: UIViewRepresentable {
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
+        // Stickers are saved under this address. Changing it would erase everyone's sticker book.
         config.setURLSchemeHandler(GameFiles(), forURLScheme: "frog")
-        config.userContentController.add(context.coordinator, name: "frog")
+        config.userContentController.add(context.coordinator, name: "yucan")
         config.userContentController.addUserScript(
             WKUserScript(source: Bridge.script(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
 

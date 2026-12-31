@@ -56,7 +56,7 @@ final class Bridge: NSObject, WKScriptMessageHandler, AVSpeechSynthesizerDelegat
     private func send(_ id: Int, _ name: String, _ detail: [String: Any]) {
         guard let data = try? JSONSerialization.data(withJSONObject: [id, name, detail]),
               let json = String(data: data, encoding: .utf8) else { return }
-        webView?.evaluateJavaScript("FrogNative.emit(...\(json))")
+        webView?.evaluateJavaScript("YuNative.emit(...\(json))")
     }
 
     static func script() -> String {
@@ -68,6 +68,6 @@ final class Bridge: NSObject, WKScriptMessageHandler, AVSpeechSynthesizerDelegat
         let list = String(data: data, encoding: .utf8) ?? "[]"
         guard let url = Bundle.main.url(forResource: "shim", withExtension: "js"),
               let shim = try? String(contentsOf: url, encoding: .utf8) else { return "" }
-        return "window.FROG_VOICES=\(list);\n" + shim
+        return "window.YU_VOICES=\(list);\n" + shim
     }
 }
