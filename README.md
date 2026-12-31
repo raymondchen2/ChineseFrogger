@@ -2,7 +2,7 @@
 
 A speaking game for learning Cantonese and Mandarin. A fat carp leaps up a waterfall, one pool per word. Hear a word, say it back, and he leaps. At the top he clears the Dragon Gate and becomes a dragon, as in the old legend. *Yu* (魚) is fish. Say a word from memory five times, with no help, and it becomes a sticker.
 
-**Play:** https://raymondchen2.github.io/ChineseFrogger/ (Safari or Chrome, with the mic allowed)
+**Play:** https://raymondchen2.github.io/YuCan/ (Safari or Chrome, with the mic allowed)
 
 ## Run it on your computer
 
